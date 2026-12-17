@@ -1,24 +1,36 @@
-// Content for the solution landing pages (/ai-voice-agents, /ai-chatbots, /real-estate-ai-automation), rendered by
-// components/landing/LandingPage.tsx. Copy rules: describe what Axonvia builds, never results, client names,
-// deployments, prices, statistics or working hours that haven't been confirmed. The hero conversations are
-// labelled as examples on the page.
+// Content for the solution landing pages (/ai-voice-agents, /ai-chatbots) and the real estate industry page, rendered
+// by components/landing/LandingPage.tsx. The other industry pages live in lib/industry-pages.ts. Copy rules: describe
+// what Axonvia builds, never results, client names, deployments, prices, statistics or working hours that haven't
+// been confirmed. The hero conversations are labelled as examples on the page.
+
+import { agencies, clinics, coaches, ecommerce, homeServices } from '@/lib/industry-pages'
 
 export type LandingFeature = { title: string; description: string }
 export type ExampleLine = { from: 'customer' | 'agent' | 'system'; text: string }
+export type LandingWorkflow = { title: string; trigger: string; steps: string[] }
+type Group<T> = { title: string; subtitle: string; items: T[] }
 
 export type LandingPageContent = {
   path: string
   /** Used for the breadcrumb and the Service structured data. */
   name: string
+  /** Industry pages only: who the page is for, published as the Service's audience. */
+  industry?: string
   metaTitle: string
   description: string
   eyebrow: string
   h1: string
   intro: string
   example: { title: string; channel: string; lines: ExampleLine[] }
-  features: { title: string; subtitle: string; items: LandingFeature[] }
-  steps: { title: string; subtitle: string; items: LandingFeature[] }
-  useCases: { title: string; subtitle: string; items: LandingFeature[] }
+  /** The problems the page's audience recognises, shown before the solutions. */
+  painPoints?: Group<LandingFeature>
+  features: Group<LandingFeature>
+  /** Trigger-to-outcome examples of how the automation runs. */
+  workflows?: Group<LandingWorkflow>
+  steps: Group<LandingFeature>
+  useCases?: Group<LandingFeature>
+  /** What improves, described without numbers. */
+  benefits?: Group<LandingFeature>
   faqs: [question: string, answer: string][]
 }
 
@@ -243,6 +255,7 @@ export const chatbots: LandingPageContent = {
 export const realEstate: LandingPageContent = {
   path: '/real-estate-ai-automation',
   name: 'Real Estate AI Automation',
+  industry: 'Real estate agents, brokerages and property managers',
   metaTitle: 'Real Estate AI Automation for Agents & Brokers',
   description:
     'AI automation for real estate teams: instant lead response, AI follow-up, showing scheduling, and AI chatbots and voice agents connected to your CRM.',
@@ -346,4 +359,8 @@ export const realEstate: LandingPageContent = {
   ],
 }
 
-export const landingPages = [voiceAgents, chatbots, realEstate]
+/** Pages about one service, for any industry. */
+export const solutionLandingPages = [voiceAgents, chatbots]
+/** One page per industry on the homepage's "Who we help" cards, in the same order. */
+export const industryLandingPages = [clinics, realEstate, coaches, agencies, ecommerce, homeServices]
+export const landingPages = [...solutionLandingPages, ...industryLandingPages]

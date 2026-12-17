@@ -27,11 +27,20 @@ export const siteConfig = {
   url: SITE_URL,
 }
 
-/** Dedicated landing pages, linked from the homepage, the services hub, the footer and the sitemap. */
+/** Dedicated service landing pages, linked from the homepage, the services hub, the footer and the sitemap. */
 export const solutionPages = [
   { path: '/ai-voice-agents', label: 'AI Voice Agents' },
   { path: '/ai-chatbots', label: 'AI Chatbots' },
-  { path: '/real-estate-ai-automation', label: 'Real Estate AI Automation' },
+] as const
+
+/** One landing page per industry, in the order of the homepage's "Who we help" cards. Labels are the card names. */
+export const industryPages = [
+  { path: '/clinics-med-spas-ai-automation', label: 'Clinics & Med Spas' },
+  { path: '/real-estate-ai-automation', label: 'Real Estate' },
+  { path: '/coaches-consultants-ai-automation', label: 'Coaches & Consultants' },
+  { path: '/agency-ai-automation', label: 'Agencies' },
+  { path: '/ecommerce-ai-automation', label: 'E-commerce' },
+  { path: '/home-services-ai-automation', label: 'Home Services' },
 ] as const
 
 /**
@@ -74,7 +83,7 @@ export const services = [
     title: 'Custom AI-Powered Software',
     description:
       'Web applications, internal dashboards, AI integrations, and custom digital tools built around your requirements.',
-    examples: ['Internal dashboards for your team', 'Web apps with AI built in', 'AI added to the tools you already use'],
+    examples: ['Internal dashboards for your team', 'Customer portals and self-service tools', 'Custom logic tailored to your exact workflows'],
     links: [{ href: '/services#custom-software', label: 'Custom software' }],
   },
   {

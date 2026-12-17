@@ -63,7 +63,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
         </nav>
 
         <div className="hidden md:block">
-          <BookingButton>Book a Free Audit</BookingButton>
+          <BookingButton>Book a Free Automation Audit</BookingButton>
         </div>
 
         <button
@@ -90,7 +90,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
             ))}
           </nav>
           <BookingButton size="large" className="mt-6 w-full" onClick={() => setMenuOpen(false)}>
-            Book a Free Audit
+            Book a Free Automation Audit
           </BookingButton>
         </div>
       )}

@@ -26,6 +26,7 @@ export function landingJsonLd(page: LandingPageContent) {
         url,
         provider: { '@type': 'Organization', '@id': ORG_ID, name: siteConfig.name, url: SITE_URL },
         areaServed: [{ '@type': 'Country', name: 'United States' }, 'Worldwide'],
+        ...(page.industry && { audience: { '@type': 'BusinessAudience', name: page.industry } }),
       },
       {
         '@type': 'FAQPage',

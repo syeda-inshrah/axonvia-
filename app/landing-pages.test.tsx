@@ -5,6 +5,13 @@ import VoicePage, { metadata as voiceMeta } from './ai-voice-agents/page'
 import ChatbotsPage, { metadata as chatbotsMeta } from './ai-chatbots/page'
 import RealEstatePage, { metadata as realEstateMeta } from './real-estate-ai-automation/page'
 import ServicesPage, { metadata as servicesMeta } from './services/page'
+import ClinicsPage, { metadata as clinicsMeta } from './clinics-med-spas-ai-automation/page'
+import CoachesPage, { metadata as coachesMeta } from './coaches-consultants-ai-automation/page'
+import AgencyPage, { metadata as agencyMeta } from './agency-ai-automation/page'
+import EcommercePage, { metadata as ecommerceMeta } from './ecommerce-ai-automation/page'
+import HomeServicesPage, { metadata as homeServicesMeta } from './home-services-ai-automation/page'
+import { industryLandingPages, landingPages } from '@/lib/landing-pages'
+import { industryPages } from '@/lib/site'
 
 vi.mock('@/app/actions/contact', () => ({ submitContactForm: vi.fn() }))
 vi.mock('@/app/actions/newsletter', () => ({ subscribeNewsletter: vi.fn() }))
@@ -14,7 +21,14 @@ const PAGES = [
   ['/ai-chatbots', ChatbotsPage, chatbotsMeta, /AI chatbots/],
   ['/real-estate-ai-automation', RealEstatePage, realEstateMeta, /Real estate AI automation/],
   ['/services', ServicesPage, servicesMeta, /AI automation services/],
+  ['/clinics-med-spas-ai-automation', ClinicsPage, clinicsMeta, /AI automation for clinics and med spas/],
+  ['/coaches-consultants-ai-automation', CoachesPage, coachesMeta, /AI automation for coaches and consultants/],
+  ['/agency-ai-automation', AgencyPage, agencyMeta, /AI automation for agencies/],
+  ['/ecommerce-ai-automation', EcommercePage, ecommerceMeta, /E-commerce AI automation/],
+  ['/home-services-ai-automation', HomeServicesPage, homeServicesMeta, /Home services AI automation/],
 ] as const
+
+const NEW_INDUSTRY_PAGES = [ClinicsPage, CoachesPage, AgencyPage, EcommercePage, HomeServicesPage]
 
 function graph(container: HTMLElement) {
   return Array.from(container.querySelectorAll('script[type="application/ld+json"]'), (s) => JSON.parse(s.textContent!)).flatMap(
@@ -58,7 +72,7 @@ describe.each(PAGES)('%s', (path, Page, meta, h1) => {
 
 describe('solution pages', () => {
   it('describe a Service provided by Axonvia, serving the United States and worldwide', () => {
-    for (const Page of [VoicePage, ChatbotsPage, RealEstatePage]) {
+    for (const Page of [VoicePage, ChatbotsPage, RealEstatePage, ...NEW_INDUSTRY_PAGES]) {
       const { container, unmount } = render(<Page />)
       const service = graph(container).find((n) => n['@type'] === 'Service')
       expect(service.provider['@id']).toBe('https://www.axonviaai.com/#organization')
@@ -72,21 +86,64 @@ describe('solution pages', () => {
     expect(screen.getByText(/Illustrative example; names and details are fictional/)).toBeInTheDocument()
   })
 
-  it('link to the other solution pages and the services hub', () => {
+  it('link to the other solution pages, the services hub and every industry page', () => {
     render(<ChatbotsPage />)
     const related = screen.getByRole('heading', { name: 'Related services' }).closest('section')!
     expect(Array.from(related.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual([
       '/ai-voice-agents',
-      '/real-estate-ai-automation',
       '/services',
+      ...industryPages.map(({ path }) => path),
     ])
+  })
+
+  it('link an industry page to the services and the other five industries, not to itself', () => {
+    render(<ClinicsPage />)
+    const related = screen.getByRole('heading', { name: 'Related services' }).closest('section')!
+    const hrefs = Array.from(related.querySelectorAll('a'), (a) => a.getAttribute('href'))
+    expect(hrefs).toEqual(['/ai-voice-agents', '/ai-chatbots', '/services', ...industryPages.map(({ path }) => path).filter((p) => p !== '/clinics-med-spas-ai-automation')])
+  })
+
+  it('have a unique path, title, description and H1 each', () => {
+    for (const key of ['path', 'metaTitle', 'description', 'h1'] as const) {
+      expect(new Set(landingPages.map((page) => page[key])).size, key).toBe(landingPages.length)
+    }
+  })
+})
+
+describe('industry pages', () => {
+  it('match the homepage industry cards one to one, in order', () => {
+    expect(industryLandingPages.map((page) => page.path)).toEqual(industryPages.map(({ path }) => path))
+  })
+
+  it.each(NEW_INDUSTRY_PAGES.map((Page, i) => [industryLandingPages.filter((p) => p.path !== '/real-estate-ai-automation')[i].path, Page]))(
+    '%s shows pain points, AI solutions, example workflows, benefits, FAQs and a working contact CTA',
+    (_path, Page) => {
+      const { container } = render(<Page />)
+      for (const id of ['pain-points-title', 'features-title', 'workflows-title', 'steps-title', 'benefits-title', 'faq-title']) {
+        expect(container.querySelector(`#${id}`), id).not.toBeNull()
+      }
+      expect(screen.getByText(/Illustrative example; names and details are fictional/)).toBeInTheDocument()
+      // Every booking button scrolls to the contact form on the same page.
+      for (const link of screen.getAllByRole('link', { name: /audit/i })) expect(link).toHaveAttribute('href', '#final-cta')
+      const service = graph(container).find((n) => n['@type'] === 'Service')
+      expect(service.audience['@type']).toBe('BusinessAudience')
+    }
+  )
+
+  it('keep the clinic page free of medical advice and compliance claims', () => {
+    render(<ClinicsPage />)
+    expect(screen.getByRole('button', { name: 'Will the assistant give medical advice?' })).toBeInTheDocument()
+    const clinics = industryLandingPages[0]
+    const copy = JSON.stringify(clinics)
+    expect(clinics.faqs.find(([q]) => /medical advice/.test(q))![1]).toMatch(/^No\./)
+    expect(copy).not.toMatch(/HIPAA[- ]compliant|fully compliant|guarantee|diagnos/i)
   })
 })
 
 describe('services hub', () => {
   it('links every solution page and gives each core service an anchor the footer links to', () => {
     const { container } = render(<ServicesPage />)
-    for (const path of ['/ai-voice-agents', '/ai-chatbots', '/real-estate-ai-automation']) {
+    for (const path of ['/ai-voice-agents', '/ai-chatbots', ...industryPages.map((industry) => industry.path)]) {
       expect(container.querySelector(`main a[href="${path}"]`)).not.toBeNull()
     }
     for (const slug of ['process-automation', 'lead-management', 'ai-agents', 'custom-software', 'integration']) {

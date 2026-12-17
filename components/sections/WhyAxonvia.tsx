@@ -2,6 +2,7 @@ import { Eye, Handshake, Layers, PenTool } from 'lucide-react'
 import { Section } from '@/components/ui/SectionHeader'
 import { TiltCard } from '@/components/ui/TiltCard'
 import { ScrollStatement } from '@/components/motion/ScrollStatement'
+import { GlassFill } from '@/components/motion/GlassFill'
 
 const differentiators = [
   { icon: PenTool, title: 'Built, Not Templated', description: 'Every system is custom-architected for your workflows — no generic chatbot wrappers.' },
@@ -19,10 +20,16 @@ export function WhyAxonvia() {
       <h2 id="why-title" data-reveal className="text-sm font-medium text-[var(--accent-purple)]">
         Not just another AI agency
       </h2>
-      <ScrollStatement
-        text={STATEMENT}
-        className="mt-6 max-w-[22ch] font-serif text-[clamp(2.1rem,4.6vw,4rem)] leading-[1.08] tracking-[-0.01em] text-[var(--text-primary)] sm:max-w-[26ch]"
-      />
+      {/* The statement keeps its place and size; the glass fills the space beside it (below it on phones). */}
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <ScrollStatement
+          text={STATEMENT}
+          className="mt-6 max-w-[22ch] font-serif text-[clamp(2.1rem,4.6vw,4rem)] leading-[1.08] tracking-[-0.01em] text-[var(--text-primary)] sm:max-w-[26ch] lg:col-span-8"
+        />
+        <div className="mx-auto w-full max-w-[9rem] sm:max-w-[11rem] lg:col-span-4 lg:max-w-[15rem]">
+          <GlassFill className="h-auto w-full" />
+        </div>
+      </div>
 
       <ul className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 md:mt-24 lg:grid-cols-4">
         {differentiators.map((item) => (

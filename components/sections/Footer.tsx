@@ -3,15 +3,17 @@ import { BookingButton } from '@/components/ui/BookingButton'
 import { NewsletterForm } from '@/components/NewsletterForm'
 import { Logo } from '@/components/ui/Logo'
 import { FacebookIcon, InstagramIcon, LinkedInIcon, XIcon } from '@/components/ui/SocialIcons'
-import { services, siteConfig, solutionPages } from '@/lib/site'
+import { industryPages, services, siteConfig, solutionPages } from '@/lib/site'
 import { sectionLinks } from '@/components/sections/section-links'
 
-// Every solution page and service, so each page of the site links to all of them.
+// Every service, solution and industry page, so each page of the site links to all of them.
 const serviceLinks = [
   ...solutionPages.map(({ path, label }) => ({ href: path, label })),
   ...services.map((service) => ({ href: `/services#${service.slug}`, label: service.title })),
   { href: '/services', label: 'All services' },
 ]
+
+const industryLinks = industryPages.map(({ path, label }) => ({ href: path, label }))
 
 const socialLinks = [
   { href: siteConfig.social.instagram, label: 'Axonvia on Instagram', Icon: InstagramIcon },
@@ -25,8 +27,9 @@ const linkClasses = 'link-underline w-fit hover:text-[var(--text-primary)]'
 export function Footer({ home = true }: { home?: boolean }) {
   return (
     <footer className="px-5 md:px-10 pt-8 pb-28">
-      <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10">
-        <div>
+      <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.7fr_1.3fr_1fr_1.4fr] xl:grid-cols-[1.3fr_0.7fr_1.1fr_0.9fr_1.1fr] gap-10 lg:gap-8 xl:gap-10">
+        {/* Below xl the brand and newsletter take a row of their own, so the four link columns have room. */}
+        <div className="md:col-span-2 lg:col-span-4 lg:max-w-[28rem] xl:col-span-1">
           <p className="flex items-center gap-2.5 font-semibold text-[var(--text-primary)]">
             <Logo className="h-6 w-6" />
             {siteConfig.name}
@@ -82,6 +85,17 @@ export function Footer({ home = true }: { home?: boolean }) {
         </div>
 
         <div>
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Industries</h3>
+          <nav aria-label="Industries" className="mt-3 flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
+            {industryLinks.map(({ href, label }) => (
+              <Link key={href} href={href} className={linkClasses}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div>
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">Contact</h3>
           <div className="mt-3 flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
             <a href={`mailto:${siteConfig.contactEmail}`} className={linkClasses}>
@@ -92,8 +106,8 @@ export function Footer({ home = true }: { home?: boolean }) {
               <br />
               {siteConfig.serviceArea}
             </span>
-            <BookingButton variant="secondary" className="mt-2 w-fit">
-              Book a Free Audit
+            <BookingButton variant="secondary" className="mt-2 w-fit whitespace-nowrap">
+              Book a Free Automation Audit
             </BookingButton>
           </div>
         </div>

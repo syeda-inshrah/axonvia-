@@ -54,9 +54,9 @@ describe('Navbar', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('points every Book a Free Audit link at the booking destination, not a missing anchor', () => {
+  it('points every Book a Free Automation Audit link at the booking destination, not a missing anchor', () => {
     render(<Navbar />)
-    const links = screen.getAllByRole('link', { name: 'Book a Free Audit' })
+    const links = screen.getAllByRole('link', { name: 'Book a Free Automation Audit' })
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) expect(link).toHaveAttribute('href', '#final-cta')
   })

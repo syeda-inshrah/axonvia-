@@ -8,12 +8,21 @@ import { FaqAccordion } from '@/components/sections/FaqAccordion'
 import { Process } from '@/components/sections/Process'
 import { Breadcrumbs, PageShell } from '@/components/landing/PageShell'
 import { ORG_ID, breadcrumb } from '@/components/landing/landing-json-ld'
-import { landingPages } from '@/lib/landing-pages'
+import { industryLandingPages, landingPages, solutionLandingPages } from '@/lib/landing-pages'
 import { pageMetadata } from '@/lib/page-metadata'
-import { SITE_URL, services } from '@/lib/site'
+import { SITE_URL, industryPages, services } from '@/lib/site'
 
 const description =
   'AI automation services for US and international businesses: workflow automation, lead management, AI chatbots, AI voice agents and custom AI software.'
+
+// Card label for each industry page, from the homepage's "Who we help" cards.
+const industryLabel = (path: string) => industryPages.find((industry) => industry.path === path)?.label
+
+// "AI automation for clinics: AI receptionists, online booking… Clinical…" → "AI receptionists, online booking…."
+function industrySummary(description: string) {
+  const list = (description.split(': ')[1] ?? description).split('. ')[0].replace(/\.$/, '')
+  return `${list[0].toUpperCase()}${list.slice(1)}.`
+}
 
 export const metadata = pageMetadata({ title: 'AI Automation Services for Businesses', description, path: '/services' })
 
@@ -97,12 +106,33 @@ export default function ServicesPage() {
         <h2 id="solutions-title" data-reveal className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:text-3xl">
           Popular solutions
         </h2>
-        <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {landingPages.map((page) => (
+        <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {solutionLandingPages.map((page) => (
             <li key={page.path} data-reveal>
               <TiltCard className="h-full p-7">
                 <h3 className="text-xl font-semibold text-[var(--text-primary)]">{page.name}</h3>
                 <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{page.description.split('. ')[0]}.</p>
+                <Link
+                  href={page.path}
+                  className="link-underline group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"
+                >
+                  Explore {page.name}
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </TiltCard>
+            </li>
+          ))}
+        </ul>
+
+        <h2 id="industries" data-reveal className="mt-16 scroll-mt-24 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:text-3xl">
+          AI automation by industry
+        </h2>
+        <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {industryLandingPages.map((page) => (
+            <li key={page.path} data-reveal>
+              <TiltCard className="h-full p-7">
+                <h3 className="text-xl font-semibold text-[var(--text-primary)]">{industryLabel(page.path)}</h3>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{industrySummary(page.description)}</p>
                 <Link
                   href={page.path}
                   className="link-underline group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"

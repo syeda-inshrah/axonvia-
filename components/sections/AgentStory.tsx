@@ -155,7 +155,9 @@ export function AgentStory() {
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:mt-8 lg:grid-cols-2 lg:gap-16">
-          <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
+          {/* self-start: a grid item stretches to the full row height by default, which left sticky no room to
+              stick. With it, the console stays in view while the steps scroll past (desktop only). */}
+          <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:self-start">
             <div className="w-full [perspective:1600px]">
               <div data-story-console style={{ transformStyle: 'preserve-3d' }}>
                 <Console active={active} />

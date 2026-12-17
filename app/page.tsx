@@ -11,6 +11,7 @@ import { WhyAxonvia } from '@/components/sections/WhyAxonvia'
 import { About } from '@/components/sections/About'
 import { WhoWeHelp } from '@/components/sections/WhoWeHelp'
 import { FoundingClients } from '@/components/sections/FoundingClients'
+import { Events } from '@/components/sections/Events'
 import { OrganizationJsonLd } from '@/components/seo/OrganizationJsonLd'
 import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
@@ -39,6 +40,7 @@ export default async function HomePage() {
         <About />
         <FoundingClients />
         <TechStack />
+        <Events />
         <Faq />
         <FinalCta />
       </main>

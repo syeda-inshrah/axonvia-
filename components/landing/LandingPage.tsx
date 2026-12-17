@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check, CircleAlert } from 'lucide-react'
 import { Section, SectionHeader } from '@/components/ui/SectionHeader'
 import { TiltCard } from '@/components/ui/TiltCard'
 import { BookingButton } from '@/components/ui/BookingButton'
@@ -8,14 +8,41 @@ import { FaqAccordion } from '@/components/sections/FaqAccordion'
 import { ExampleConversation } from '@/components/landing/ExampleConversation'
 import { Breadcrumbs, PageShell } from '@/components/landing/PageShell'
 import { landingJsonLd } from '@/components/landing/landing-json-ld'
-import { landingPages, type LandingPageContent } from '@/lib/landing-pages'
+import { industryLandingPages, solutionLandingPages, type LandingPageContent } from '@/lib/landing-pages'
 
 const headingClasses =
   'text-[clamp(2.2rem,4.6vw,3.75rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-[var(--text-primary)]'
 
-/** One solution landing page (AI voice agents, AI chatbots, real estate), built from the homepage's sections. */
+const glassTile = 'rounded-2xl border border-[var(--rule)] bg-[var(--glass)] shadow-[var(--shadow-card)] backdrop-blur-md'
+
+function RelatedLinks({ links }: { links: { href: string; label: string }[] }) {
+  return (
+    <ul data-reveal className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {links.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            className={`group flex h-full items-center justify-between gap-3 ${glassTile} px-6 py-5 font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-glow)]`}
+          >
+            {link.label}
+            <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--accent-cyan)] transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * One landing page, built from the homepage's sections: a solution page (AI voice agents, AI chatbots) or an
+ * industry page. Industry pages add pain points, example workflows and benefits around the shared sections.
+ */
 export function LandingPage({ page }: { page: LandingPageContent }) {
-  const related = landingPages.filter((other) => other.path !== page.path)
+  const relatedServices = [
+    ...solutionLandingPages.filter((other) => other.path !== page.path).map((other) => ({ href: other.path, label: other.name })),
+    { href: '/services', label: 'All AI automation services' },
+  ]
+  const relatedIndustries = industryLandingPages.filter((other) => other.path !== page.path).map((other) => ({ href: other.path, label: other.name }))
   const faqs = page.faqs.map(([question, answer], i) => ({ id: `${page.path}-${i}`, question, answer, isPublished: true, sortOrder: i }))
 
   return (
@@ -50,7 +77,24 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
         </div>
       </section>
 
-      <Section id="features" labelledBy="features-title">
+      {page.painPoints && (
+        <Section labelledBy="pain-points-title">
+          <SectionHeader id="pain-points-title" title={page.painPoints.title} subtitle={page.painPoints.subtitle} />
+          <ul className="mt-14 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-2">
+            {page.painPoints.items.map((pain) => (
+              <li key={pain.title} data-reveal className={`flex gap-4 ${glassTile} px-6 py-5`}>
+                <CircleAlert aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-purple)]" strokeWidth={1.75} />
+                <div>
+                  <h3 className="font-semibold text-[var(--text-primary)]">{pain.title}</h3>
+                  <p className="mt-1.5 text-[0.9375rem] text-[var(--text-secondary)]">{pain.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section id="features" wash={Boolean(page.painPoints)} labelledBy="features-title">
         <SectionHeader id="features-title" title={page.features.title} subtitle={page.features.subtitle} />
         <ul className="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
           {page.features.items.map((feature) => (
@@ -63,6 +107,38 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
           ))}
         </ul>
       </Section>
+
+      {page.workflows && (
+        <Section id="workflows" labelledBy="workflows-title">
+          <SectionHeader id="workflows-title" title={page.workflows.title} subtitle={page.workflows.subtitle} />
+          <ul className="mt-14 grid grid-cols-1 gap-5 md:mt-16 lg:grid-cols-3">
+            {page.workflows.items.map((workflow) => (
+              <li key={workflow.title} data-reveal>
+                <TiltCard className="h-full p-7">
+                  <h3 className="text-xl font-semibold text-[var(--text-primary)]">{workflow.title}</h3>
+                  <p className="mt-4 rounded-xl bg-[image:var(--accent-gradient-soft)] px-4 py-3 text-sm text-[var(--text-primary)]">
+                    <span className="font-semibold">When: </span>
+                    {workflow.trigger}
+                  </p>
+                  <ol className="mt-5 space-y-3">
+                    {workflow.steps.map((step, i) => (
+                      <li key={step} className="flex gap-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">
+                        <span
+                          aria-hidden="true"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--rule-strong)] text-xs font-semibold text-[var(--text-primary)]"
+                        >
+                          {i + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </TiltCard>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section id="how-we-build" wash labelledBy="steps-title">
         <SectionHeader id="steps-title" title={page.steps.title} subtitle={page.steps.subtitle} />
@@ -77,21 +153,36 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
         </ol>
       </Section>
 
-      <Section labelledBy="use-cases-title">
-        <SectionHeader id="use-cases-title" title={page.useCases.title} subtitle={page.useCases.subtitle} />
-        <ul className="mt-14 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-2">
-          {page.useCases.items.map((useCase) => (
-            <li
-              key={useCase.title}
-              data-reveal
-              className="rounded-2xl border border-[var(--rule)] bg-[var(--glass)] px-6 py-5 shadow-[var(--shadow-card)] backdrop-blur-md"
-            >
-              <h3 className="font-semibold text-[var(--text-primary)]">{useCase.title}</h3>
-              <p className="mt-1.5 text-[0.9375rem] text-[var(--text-secondary)]">{useCase.description}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {page.useCases && (
+        <Section labelledBy="use-cases-title">
+          <SectionHeader id="use-cases-title" title={page.useCases.title} subtitle={page.useCases.subtitle} />
+          <ul className="mt-14 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-2">
+            {page.useCases.items.map((useCase) => (
+              <li key={useCase.title} data-reveal className={`${glassTile} px-6 py-5`}>
+                <h3 className="font-semibold text-[var(--text-primary)]">{useCase.title}</h3>
+                <p className="mt-1.5 text-[0.9375rem] text-[var(--text-secondary)]">{useCase.description}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {page.benefits && (
+        <Section labelledBy="benefits-title">
+          <SectionHeader id="benefits-title" title={page.benefits.title} subtitle={page.benefits.subtitle} />
+          <ul className="mt-14 grid grid-cols-1 gap-4 md:mt-16 md:grid-cols-2">
+            {page.benefits.items.map((benefit) => (
+              <li key={benefit.title} data-reveal className={`flex gap-4 ${glassTile} px-6 py-5`}>
+                <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-cyan)]" />
+                <div>
+                  <h3 className="font-semibold text-[var(--text-primary)]">{benefit.title}</h3>
+                  <p className="mt-1.5 text-[0.9375rem] text-[var(--text-secondary)]">{benefit.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section id="faq" wash labelledBy="faq-title">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
@@ -110,21 +201,15 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
         <h2 id="related-title" data-reveal className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:text-3xl">
           Related services
         </h2>
-        <ul data-reveal className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[...related.map((other) => ({ href: other.path, label: other.name })), { href: '/services', label: 'All AI automation services' }].map(
-            (link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="group flex items-center justify-between rounded-2xl border border-[var(--rule)] bg-[var(--glass)] px-6 py-5 font-medium text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-colors hover:border-[var(--border-glow)]"
-                >
-                  {link.label}
-                  <ArrowRight aria-hidden="true" className="h-4 w-4 text-[var(--accent-cyan)] transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </li>
-            )
-          )}
-        </ul>
+        <RelatedLinks links={relatedServices} />
+        {relatedIndustries.length > 0 && (
+          <>
+            <h3 data-reveal className="mt-12 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              AI automation by industry
+            </h3>
+            <RelatedLinks links={relatedIndustries} />
+          </>
+        )}
       </Section>
     </PageShell>
   )

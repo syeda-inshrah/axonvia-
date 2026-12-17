@@ -6,11 +6,12 @@ import { Footer } from './Footer'
 vi.mock('@/app/actions/newsletter', () => ({ subscribeNewsletter: vi.fn() }))
 
 describe('Footer', () => {
-  it('renders all 4 columns and the copyright line', () => {
+  it('renders all 5 columns and the copyright line', () => {
     render(<Footer />)
 
     expect(screen.getByRole('heading', { name: 'Navigate' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Services' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Industries' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Contact' })).toBeInTheDocument()
     expect(screen.getByText(/© 2026 Axonvia/)).toBeInTheDocument()
   })
@@ -26,13 +27,25 @@ describe('Footer', () => {
     expect(Array.from(services.querySelectorAll('a'), (link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['AI Voice Agents', '/ai-voice-agents'],
       ['AI Chatbots', '/ai-chatbots'],
-      ['Real Estate AI Automation', '/real-estate-ai-automation'],
       ['Business Process Automation', '/services#process-automation'],
       ['Intelligent Lead Management', '/services#lead-management'],
       ['AI Agents, Chatbots & Voice Agents', '/services#ai-agents'],
       ['Custom AI-Powered Software', '/services#custom-software'],
       ['System Integration & Workflow Design', '/services#integration'],
       ['All services', '/services'],
+    ])
+  })
+
+  it('links every industry page', () => {
+    render(<Footer />)
+    const industries = screen.getByRole('navigation', { name: 'Industries' })
+    expect(Array.from(industries.querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/clinics-med-spas-ai-automation',
+      '/real-estate-ai-automation',
+      '/coaches-consultants-ai-automation',
+      '/agency-ai-automation',
+      '/ecommerce-ai-automation',
+      '/home-services-ai-automation',
     ])
   })
 

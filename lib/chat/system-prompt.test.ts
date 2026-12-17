@@ -18,7 +18,9 @@ describe('chatbot system prompt', () => {
     expect(SITE_KNOWLEDGE).toMatch(/free automation audit/i)
     // Voice agents and chatbots are services with their own pages.
     expect(SITE_KNOWLEDGE).toMatch(/builds custom AI voice agents/i)
-    expect(SITE_KNOWLEDGE).toContain('/real-estate-ai-automation')
+    for (const path of ['/real-estate-ai-automation', '/clinics-med-spas-ai-automation', '/home-services-ai-automation']) {
+      expect(SITE_KNOWLEDGE).toContain(path)
+    }
   })
 
   it('steers visitors to the contact form and forbids inventing prices, clients, or results', () => {

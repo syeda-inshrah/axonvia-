@@ -1,5 +1,5 @@
 import type { Faq } from '@/lib/types'
-import { services, siteConfig } from '@/lib/site'
+import { industryPages, services, siteConfig } from '@/lib/site'
 
 // Only facts already published on the website. The assistant must not go beyond them.
 export const SITE_KNOWLEDGE = `About Axonvia
@@ -11,12 +11,14 @@ ${services.map((service) => `- ${service.title}: ${service.description} Examples
 
 Axonvia builds custom AI voice agents (an AI receptionist that answers calls, qualifies callers, books
 appointments and transfers to a person when needed) and custom AI chatbots for websites and WhatsApp. Pages with more
-detail: AI voice agents (${siteConfig.url}/ai-voice-agents), AI chatbots (${siteConfig.url}/ai-chatbots), real estate
-AI automation (${siteConfig.url}/real-estate-ai-automation) and all services (${siteConfig.url}/services).
+detail: AI voice agents (${siteConfig.url}/ai-voice-agents), AI chatbots (${siteConfig.url}/ai-chatbots) and all
+services (${siteConfig.url}/services).
 
 Who Axonvia helps
 Growing service businesses, especially clinics and med spas, real estate, coaches and consultants, agencies,
 e-commerce and home services: teams that spend hours on repetitive tasks or let leads slip through the cracks.
+Industry pages: ${industryPages.map(({ path, label }) => `${label} (${siteConfig.url}${path})`).join(', ')}.
+For clinics and med spas, Axonvia's assistants never give medical advice; clinical questions go to the clinic's staff.
 
 How it works (engagement process)
 1. Free Discovery Call (week 0): a 20-minute call about the business, its bottlenecks and goals. No obligation.

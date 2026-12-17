@@ -154,6 +154,58 @@ p {
 .ambient-b { animation: ambient-b 34s ease-in-out infinite; }
 .ambient-c { animation: ambient-c 40s ease-in-out infinite; }
 
+/* Signature glass (components/motion/GlassFill.tsx). --fill is the liquid level as a share of the glass's inner
+   height (y 34 to 313 in the viewBox). Without JavaScript, or for reduced motion, it shows a still level; with
+   JavaScript it starts low and follows the scroll. */
+.glass-fill {
+  --fill: 0.62;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .glass-fill {
+    --fill: 0.08;
+  }
+}
+.glass-level {
+  transform: translateY(calc(313px - var(--fill) * 279px));
+}
+.glass-wave-front {
+  animation: glass-wave 6s linear infinite;
+}
+.glass-wave-back {
+  animation: glass-wave-back 9s linear infinite;
+}
+.glass-ice {
+  animation: glass-ice 5s ease-in-out infinite;
+}
+.glass-bubble {
+  opacity: 0;
+  animation: glass-bubble 6s ease-in infinite;
+}
+.glass-fill[data-paused='true'] .glass-wave-front,
+.glass-fill[data-paused='true'] .glass-wave-back,
+.glass-fill[data-paused='true'] .glass-ice,
+.glass-fill[data-paused='true'] .glass-bubble {
+  animation-play-state: paused;
+}
+@keyframes glass-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100px); }
+}
+@keyframes glass-wave-back {
+  from { transform: translateX(-100px) translateY(3px); }
+  to { transform: translateX(0) translateY(3px); }
+}
+@keyframes glass-ice {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@keyframes glass-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 0.8; }
+  100% { transform: translateY(-245px); opacity: 0; }
+}
+
 /* Hero intro and scroll reveals: hidden until GSAP plays them, but only when scripts run and motion is
    welcome. html.js is set by an inline script in the layout; html.intro-timeout shows everything as plain
    content if GSAP hasn't started within 3s. GSAP's inline styles take over once it runs.
@@ -175,7 +227,11 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .ambient-a,
   .ambient-b,
-  .ambient-c {
+  .ambient-c,
+  .glass-wave-front,
+  .glass-wave-back,
+  .glass-ice,
+  .glass-bubble {
     animation: none !important;
   }
 }

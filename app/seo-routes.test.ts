@@ -19,7 +19,12 @@ describe('sitemap.xml', () => {
       'https://www.axonviaai.com/services',
       'https://www.axonviaai.com/ai-voice-agents',
       'https://www.axonviaai.com/ai-chatbots',
+      'https://www.axonviaai.com/clinics-med-spas-ai-automation',
       'https://www.axonviaai.com/real-estate-ai-automation',
+      'https://www.axonviaai.com/coaches-consultants-ai-automation',
+      'https://www.axonviaai.com/agency-ai-automation',
+      'https://www.axonviaai.com/ecommerce-ai-automation',
+      'https://www.axonviaai.com/home-services-ai-automation',
       'https://www.axonviaai.com/privacy',
       'https://www.axonviaai.com/terms',
     ])
