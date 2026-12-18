@@ -14,9 +14,7 @@ describe('HomePage', () => {
     render(await HomePage())
 
     expect(screen.getByRole('link', { name: 'Axonvia' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'AI automation that runs your operations, so your team can focus on growth.'
-    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Less busywork\.\s*More business\.$/)
     expect(screen.getByText(/© 2026 Axonvia/)).toBeInTheDocument()
   })
 
@@ -27,6 +25,15 @@ describe('HomePage', () => {
     expect(container.querySelector('a[href="#projects"]')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Built for growing service businesses' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Become one of our founding clients' })).toBeInTheDocument()
+  })
+
+  it('places "Our Finest Work" after Services and before How It Works', async () => {
+    const { container } = render(await HomePage())
+    const ids = [...container.querySelectorAll('main > section[id]')].map((section) => section.id)
+    const work = ids.indexOf('work')
+    expect(work).toBeGreaterThan(-1)
+    expect(ids[work - 1]).toBe('services')
+    expect(ids[work + 1]).toBe('how-it-works')
   })
 
   it('points every booking button at the contact form section, which exists on the page', async () => {

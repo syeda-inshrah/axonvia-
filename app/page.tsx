@@ -7,6 +7,7 @@ import { AmbientBackground } from '@/components/motion/AmbientBackground'
 import { Services } from '@/components/sections/Services'
 import { TechStack } from '@/components/sections/TechStack'
 import { Process } from '@/components/sections/Process'
+import { OurFinestWork } from '@/components/portfolio/OurFinestWork'
 import { WhyAxonvia } from '@/components/sections/WhyAxonvia'
 import { About } from '@/components/sections/About'
 import { WhoWeHelp } from '@/components/sections/WhoWeHelp'
@@ -34,6 +35,7 @@ export default async function HomePage() {
         <Hero />
         <AgentStory />
         <Services />
+        <OurFinestWork />
         <Process />
         <WhoWeHelp />
         <WhyAxonvia />

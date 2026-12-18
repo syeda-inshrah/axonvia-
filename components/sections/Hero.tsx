@@ -9,7 +9,8 @@ import { NeuralCore } from '@/components/motion/NeuralCore'
 import { OPEN_CHAT_EVENT } from '@/components/chat/ChatWidget'
 import { EASE, gsap, useGSAP, withMotion } from '@/lib/gsap'
 
-const HEADLINE = 'AI automation that runs your operations, so your team can focus on growth.'
+// Two lines, each on its own row; every word still rises out of its own mask on entrance.
+const HEADLINE_LINES = ['Less busywork.', 'More business.']
 
 export function Hero() {
   const section = useRef<HTMLElement>(null)
@@ -67,17 +68,21 @@ export function Hero() {
 
         <h1
           data-intro
-          className="mt-7 max-w-[19ch] text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-[var(--text-primary)]"
+          className="mt-7 text-[clamp(2rem,4.32vw,3.8rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-[#0B1020]"
         >
-          {HEADLINE.split(' ').map((text, i) => (
-            <Fragment key={i}>
-              {i > 0 && ' '}
-              <span className="inline-block overflow-hidden pb-[0.1em] align-top">
-                <span data-word className="inline-block origin-bottom-left">
-                  {text}
-                </span>
-              </span>
-            </Fragment>
+          {HEADLINE_LINES.map((line) => (
+            <span key={line} className="block">
+              {line.split(' ').map((text, i) => (
+                <Fragment key={i}>
+                  {i > 0 && ' '}
+                  <span className="inline-block overflow-hidden pb-[0.1em] align-top">
+                    <span data-word className="inline-block origin-bottom-left">
+                      {text}
+                    </span>
+                  </span>
+                </Fragment>
+              ))}
+            </span>
           ))}
         </h1>
 

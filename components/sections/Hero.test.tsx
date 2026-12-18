@@ -3,13 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { Hero } from './Hero'
 
-const HEADLINE = 'AI automation that runs your operations, so your team can focus on growth.'
+const HEADLINE = 'Less busywork. More business.'
 
 describe('Hero', () => {
   it('renders the headline, subheadline, both CTAs and the trust line', () => {
     render(<Hero />)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(HEADLINE)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Less busywork\.\s*More business\.$/)
     expect(
       screen.getByText(/Axonvia automates repetitive work, manages your leads intelligently, and builds AI-powered systems/)
     ).toBeInTheDocument()
