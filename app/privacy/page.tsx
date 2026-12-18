@@ -9,7 +9,7 @@ export const metadata = pageMetadata({ title: 'Privacy Policy', description, pat
 // Written from what the site actually does: keep it in step with the code when forms, providers or cookies change.
 export default function PrivacyPage() {
   return (
-    <LegalDocument title="Privacy Policy" updated="28 October 2026">
+    <LegalDocument title="Privacy Policy" updated="17 December 2026">
       <p>
         Axonvia (&ldquo;we&rdquo;, &ldquo;us&rdquo;) is an AI automation agency based in {siteConfig.location}. This
         policy explains what information we collect through {siteConfig.url.replace('https://', '')}, why we collect it
@@ -42,8 +42,8 @@ export default function PrivacyPage() {
 
       <h2>The AI assistant</h2>
       <p>
-        Chat messages are sent to Google Gemini to generate the assistant&rsquo;s replies and are handled under
-        Google&rsquo;s terms for that service. We do not store chat conversations. Please don&rsquo;t share passwords,
+        Chat messages are sent to Groq to generate the assistant&rsquo;s replies and are handled under
+        Groq&rsquo;s terms for that service. We do not store chat conversations. Please don&rsquo;t share passwords,
         payment details or other sensitive information in the chat.
       </p>
 
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <strong>Resend</strong> delivers our emails, such as enquiry confirmations and the newsletter.
         </li>
         <li>
-          <strong>Google Gemini</strong> generates the AI assistant&rsquo;s replies.
+          <strong>Groq</strong> generates the AI assistant&rsquo;s replies.
         </li>
       </ul>
       <p>These providers may process information in countries other than yours.</p>

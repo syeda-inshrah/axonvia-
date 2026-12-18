@@ -23,7 +23,7 @@ deployments). Never commit real values. See `docs/ENVIRONMENT.md` for details on
 | `RESEND_API_KEY` | Yes | Without it, submissions are saved but no emails are sent. |
 | `RESEND_FROM_EMAIL` | Yes | Sender on a domain verified in Resend (a `@gmail.com` address cannot be used). |
 | `ADMIN_NOTIFICATION_EMAIL` | Recommended | Inbox for new-lead alerts, e.g. `axonvia@gmail.com`. |
-| `GEMINI_API_KEY` | For the chat assistant | Google Gemini API key (server-only). Without it the chat replies that it's unavailable and points to the contact form. |
+| `GROQ_API_KEY` | For the chat assistant | Groq API key (server-only), from console.groq.com/keys. Without it the chat replies that it's unavailable and points to the contact form. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Yes | Public contact address, e.g. `axonvia@gmail.com`. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First deploy only | Creates the first admin during the build if that email has no account (password: 12+ characters). Existing accounts are never changed; remove `ADMIN_PASSWORD` once you can sign in. |
 
@@ -48,9 +48,11 @@ enquiry was emailed to the team because it couldn't be saved), `subscriber_save_
 
 ## Notes
 
-- The chat assistant (`app/api/chat`) calls Google Gemini (`gemini-3.5-flash`) and streams the reply. Each visitor
-  is limited to 20 messages per 10 minutes and each reply is capped at 2,048 tokens; set usage limits for the key's
-  project in Google AI Studio as well. Failures are logged as one `chat_api_error` JSON line (no secrets).
+- The chat assistant (`app/api/chat`) calls Groq (`openai/gpt-oss-20b`, free tier) and streams the reply. Each
+  visitor is limited to 20 messages per 10 minutes and each reply is capped at 1,024 tokens. Groq's free tier also
+  has its own per-minute and per-day limits (see console.groq.com/settings/limits); when they are reached the chat
+  asks visitors to try again shortly or use the contact form. Failures are logged as one `chat_api_error` JSON line
+  (no secrets).
 - Sign-in lockouts and form rate limits (`lib/rate-limit.ts`) are kept in function memory, so on Vercel each
   instance counts separately. A shared store (e.g. Upstash Redis via the Vercel Marketplace) would make them global.
 - The local PGlite database mode (`DATABASE_URL=pglite:...`) is for local development only; never set it on Vercel.

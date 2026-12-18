@@ -53,7 +53,7 @@ ${SITE_KNOWLEDGE}`
 
 /**
  * Stable instructions first, then owner-published FAQs (which change rarely), as one system instruction.
- * Gemini caches repeated prompt prefixes automatically, so keeping the stable part first keeps it cheap.
+ * Groq caches repeated prompt prefixes automatically, so keeping the stable part first keeps it fast and cheap.
  */
 export function buildSystemPrompt(faqs: Faq[]): string {
   if (faqs.length === 0) return INSTRUCTIONS

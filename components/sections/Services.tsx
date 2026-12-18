@@ -1,7 +1,6 @@
-import Link from 'next/link'
-import { ArrowRight, Bot, Check, Inbox, LayoutDashboard, Network, Workflow, type LucideIcon } from 'lucide-react'
+import { Bot, Inbox, LayoutDashboard, Network, Workflow, type LucideIcon } from 'lucide-react'
 import { Section, SectionHeader } from '@/components/ui/SectionHeader'
-import { TiltCard } from '@/components/ui/TiltCard'
+import { ServiceCard } from '@/components/sections/ServiceCard'
 import { services } from '@/lib/site'
 
 // One line icon per service, in the order of `services` (lib/site.ts).
@@ -32,33 +31,14 @@ export function Services() {
               data-reveal
               className="w-full md:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
             >
-              <TiltCard className="p-7">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[image:var(--accent-gradient)] text-white shadow-[0_10px_24px_-10px_rgba(45,91,255,0.7)]">
-                  <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
-                </span>
-                <h3 className="mt-6 text-xl font-semibold text-[var(--text-primary)]">{service.title}</h3>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{service.description}</p>
-                <ul className="mt-5 space-y-2 border-t border-[var(--rule)] pt-5">
-                  {service.examples.map((example) => (
-                    <li key={example} className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]">
-                      <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
-                      {example}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-                  {service.links.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="link-underline group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"
-                    >
-                      {link.label}
-                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  ))}
-                </div>
-              </TiltCard>
+              <ServiceCard
+                service={service}
+                icon={
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[image:var(--accent-gradient)] text-white shadow-[0_10px_24px_-10px_rgba(45,91,255,0.7)]">
+                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+                  </span>
+                }
+              />
             </li>
           )
         })}

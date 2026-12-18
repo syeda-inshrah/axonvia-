@@ -11,7 +11,7 @@ Never commit real values. `.env.local.example` lists every name with an empty va
 | `RESEND_API_KEY` | **Yes** | Sending contact notifications, contact confirmations, and newsletter welcome emails. | Submissions are saved but no emails go out (errors are logged). |
 | `RESEND_FROM_EMAIL` | **Yes** | Sender, e.g. `Axonvia <hello@your-domain>`. The domain must be verified in Resend. | Falls back to Resend's test sender `onboarding@resend.dev`, which only delivers to your own Resend account. |
 | `ADMIN_NOTIFICATION_EMAIL` | Recommended | Inbox that receives "New lead" notifications. | Falls back to `NEXT_PUBLIC_CONTACT_EMAIL`, then to `axonvia@gmail.com`. |
-| `GEMINI_API_KEY` | Recommended | Google Gemini API key for the website chat assistant (`app/api/chat`, model `gemini-3.5-flash`). Server-only: never prefix it with `NEXT_PUBLIC_`. Create one in Google AI Studio (aistudio.google.com/apikey). | The chat button still appears, but replies say the assistant is unavailable and point to the contact form. |
+| `GROQ_API_KEY` | Recommended | Groq API key for the website chat assistant (`app/api/chat`, model `openai/gpt-oss-20b` on Groq's free tier). Server-only: never prefix it with `NEXT_PUBLIC_`. Create one at console.groq.com/keys (no card needed for the free tier). | The chat button still appears, but replies say the assistant is unavailable and point to the contact form. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | **Yes** for launch | Public contact address shown in the footer, FAQ, legal pages, and the booking fallback. | Falls back to `axonvia@gmail.com`. |
 
 The site URL and the booking destination are not environment variables: they are `SITE_URL` and `BOOKING_URL`

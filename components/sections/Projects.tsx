@@ -8,6 +8,7 @@ import { Section, SectionHeader } from '@/components/ui/SectionHeader'
 import { Button } from '@/components/ui/Button'
 import { ShowcaseStage } from '@/components/motion/ShowcaseStage'
 import { TiltCard } from '@/components/ui/TiltCard'
+import { ProjectCarousel } from '@/components/motion/ProjectCarousel'
 import type { Project } from '@/lib/types'
 
 function Tags({ tags }: { tags: string[] }) {
@@ -81,14 +82,14 @@ export async function Projects() {
       )}
 
       {rest.length > 0 && (
-        <div data-testid="secondary-projects-grid" className="mx-auto mt-20 grid max-w-[1000px] grid-cols-1 gap-6 md:grid-cols-2">
-          {rest.map((project) => (
-            <div data-reveal key={project.id} className="h-full">
-              <TiltCard className="p-6 sm:p-8">
+        <div data-reveal className="mx-auto mt-20 max-w-[1200px]">
+          <ProjectCarousel label="More projects" testId="secondary-projects-grid">
+            {rest.map((project) => (
+              <TiltCard key={project.id} className="p-6 sm:p-8">
                 {project.imageUrl && (
                   <div className="mb-6 overflow-hidden rounded-xl border border-[var(--rule)]">
                     {/* eslint-disable-next-line @next/next/no-img-element -- Plain <img>: admin image URLs can be on any host. */}
-                    <img src={project.imageUrl} alt={project.name} loading="lazy" decoding="async" className="block aspect-[16/10] w-full object-cover" />
+                    <img src={project.imageUrl} alt={project.name} loading="lazy" decoding="async" width={1600} height={1000} className="block aspect-[16/10] w-full object-cover" />
                   </div>
                 )}
                 <h4 className="text-xl font-semibold text-[var(--text-primary)]">{project.name}</h4>
@@ -97,8 +98,8 @@ export async function Projects() {
                   <Tags tags={project.tags} />
                 </div>
               </TiltCard>
-            </div>
-          ))}
+            ))}
+          </ProjectCarousel>
         </div>
       )}
     </Section>

@@ -24,7 +24,7 @@ describe.each([
 describe('Privacy Policy', () => {
   it('names every service that receives visitor data', () => {
     const { container } = render(<PrivacyPage />)
-    for (const processor of ['Vercel', 'Neon', 'Resend', 'Google Gemini']) expect(container).toHaveTextContent(processor)
+    for (const processor of ['Vercel', 'Neon', 'Resend', 'Groq']) expect(container).toHaveTextContent(processor)
   })
 
   it('says chat conversations are not stored and no tracking cookies are used', () => {

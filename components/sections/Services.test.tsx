@@ -1,5 +1,5 @@
 // components/sections/Services.test.tsx
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { Services } from './Services'
 
@@ -36,5 +36,28 @@ describe('Services', () => {
     for (const item of screen.getAllByRole('listitem').filter((li) => li.querySelector('h3'))) {
       expect(within(item).getAllByRole('link').length).toBeGreaterThan(0)
     }
+  })
+
+  it('expands each card with an accessible toggle, keeping closed content out of the tab order', () => {
+    render(<Services />)
+    const card = screen.getByRole('heading', { name: 'Intelligent Lead Management' }).closest('li')!
+    const toggle = within(card).getByRole('button', { name: /What’s included/ })
+    const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(panel).toHaveAttribute('inert')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(panel).not.toHaveAttribute('inert')
+    expect(within(panel).getByText('Instant replies to new enquiries')).toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps the links to the in-depth pages visible while a card is closed', () => {
+    render(<Services />)
+    const card = screen.getByRole('heading', { name: 'Business Process Automation' }).closest('li')!
+    const link = within(card).getByRole('link', { name: /Workflow automation/ })
+    expect(link.closest('[inert]')).toBeNull()
   })
 })

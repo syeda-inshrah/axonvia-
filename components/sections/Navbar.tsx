@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
 import { BookingButton } from '@/components/ui/BookingButton'
+import { MagneticButton } from '@/components/ui/MagneticButton'
 import { Logo } from '@/components/ui/Logo'
 import { sectionLinks } from '@/components/sections/section-links'
 
@@ -63,7 +64,9 @@ export function Navbar({ home = true }: { home?: boolean }) {
         </nav>
 
         <div className="hidden md:block">
-          <BookingButton>Book a Free Automation Audit</BookingButton>
+          <MagneticButton strength={0.15}>
+            <BookingButton>Book a Free Automation Audit</BookingButton>
+          </MagneticButton>
         </div>
 
         <button

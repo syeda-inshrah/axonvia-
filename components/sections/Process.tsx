@@ -15,13 +15,14 @@ const steps = [
 export function Process() {
   const track = useRef<HTMLDivElement>(null)
 
-  // Scrubbed to the scrollbar: the gradient line draws through the steps and each marker lights up as the
-  // line reaches it. The markup is the finished state, so reduced motion (and no script) shows it drawn.
+  // Scrubbed to the scrollbar: the gradient line draws through the steps, and as it reaches each one the marker
+  // lights up and the step's text comes forward. The markup is the finished state, so reduced motion (and no script) shows it drawn.
   useGSAP(
     () =>
       withMotion(() => {
         const lit = gsap.utils.toArray<HTMLElement>('[data-step-lit]')
         const numbers = gsap.utils.toArray<HTMLElement>('[data-step-number]')
+        const bodies = gsap.utils.toArray<HTMLElement>('[data-step-body]')
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: { trigger: track.current, start: 'top 75%', end: 'bottom 55%', scrub: 0.6 },
@@ -31,6 +32,8 @@ export function Process() {
           const at = (i / (lit.length - 1)) * 0.92
           tl.fromTo(marker, { opacity: 0 }, { opacity: 1, duration: 0.06 }, at)
           tl.fromTo(numbers[i], { color: '#0A1530' }, { color: '#FFFFFF', duration: 0.06 }, at)
+          // The step the line has reached comes forward; steps ahead wait, slightly dimmed and lowered.
+          tl.fromTo(bodies[i], { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, duration: 0.1 }, at)
         })
       }),
     { scope: track }
@@ -66,7 +69,7 @@ export function Process() {
                   {i + 1}
                 </span>
               </span>
-              <div className="lg:mt-7 lg:pr-4">
+              <div data-step-body className="lg:mt-7 lg:pr-4">
                 <h3 className="text-lg font-semibold text-[var(--text-primary)]">{step.title}</h3>
                 <p className="mt-1 text-sm text-[var(--text-muted)]">{step.when}</p>
                 <p className="mt-3 text-[0.9375rem] text-[var(--text-secondary)]">{step.description}</p>

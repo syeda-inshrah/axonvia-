@@ -1,51 +1,63 @@
 // app/api/chat/route.test.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Chunk = { text?: string; candidates?: { finishReason?: string }[]; promptFeedback?: { blockReason?: string } }
+type Chunk = { text?: string; finishReason?: string }
 
-const generateContentStream = vi.fn()
-const clientOptions: unknown[] = []
+// Every call to Groq made by the route: the parsed JSON body and the headers.
+const groqCalls: { body: Record<string, unknown>; headers: Headers }[] = []
 let chunks: Chunk[] = []
-let failure: Error | null = null
+// An error event Groq sends mid-stream, after the chunks.
+let streamError: { message: string; type?: string; code?: string } | null = null
+// An HTTP error returned instead of a stream: [status, error body, headers].
+let httpError: [number, unknown, Record<string, string>?] | null = null
 // Pause between streamed chunks, so a test can act (e.g. disconnect) while a reply is still arriving.
 let chunkDelayMs = 0
-// Number of upcoming calls that fail with Gemini's 503 "high demand" before any text, then calls succeed.
+// Number of upcoming calls that fail with Groq's 503 "over capacity" before any text, then calls succeed.
 let overloadedCalls = 0
-let callCount = 0
+// Number of upcoming calls that fail with a 429 that resets in `rateLimitRetryAfter` seconds.
+let rateLimitedCalls = 0
+let rateLimitRetryAfter = '1'
 let chunksRead = 0
 
-vi.mock('@google/genai', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@google/genai')>()
-  class FakeGoogleGenAI {
-    models = {
-      generateContentStream: async (params: unknown) => {
-        generateContentStream(params)
-        callCount++
-        const overloaded = overloadedCalls > 0
-        if (overloaded) overloadedCalls--
-        return (async function* () {
-          if (overloaded) {
-            throw new actual.ApiError({
-              status: 503,
-              message: JSON.stringify({ error: { code: 503, message: 'This model is currently experiencing high demand.', status: 'UNAVAILABLE' } }),
-            })
-          }
-          const signal = (params as { config?: { abortSignal?: AbortSignal } }).config?.abortSignal
-          for (const chunk of chunks) {
-            if (chunkDelayMs) await new Promise((resolve) => setTimeout(resolve, chunkDelayMs))
-            if (signal?.aborted) throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
-            chunksRead++
-            yield chunk
-          }
-          if (failure) throw failure
-        })()
-      },
-    }
-    constructor(options: unknown) {
-      clientOptions.push(options)
-    }
+function sse(data: unknown) {
+  return `data: ${typeof data === 'string' ? data : JSON.stringify(data)}\n\n`
+}
+
+const fakeFetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+  expect(String(url)).toBe('https://api.groq.com/openai/v1/chat/completions')
+  groqCalls.push({ body: JSON.parse(String(init?.body)), headers: new Headers(init?.headers) })
+  const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } })
+  if (overloadedCalls > 0) {
+    overloadedCalls--
+    return json(503, { error: { message: 'Groq is currently over capacity.', type: 'internal_server_error' } })
   }
-  return { ...actual, GoogleGenAI: FakeGoogleGenAI }
+  if (rateLimitedCalls > 0) {
+    rateLimitedCalls--
+    return json(429, { error: { message: 'Rate limit reached', type: 'tokens', code: 'rate_limit_exceeded' } }, { 'retry-after': rateLimitRetryAfter })
+  }
+  if (httpError) return json(httpError[0], httpError[1], httpError[2])
+
+  const signal = init?.signal
+  const encoder = new TextEncoder()
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for (const chunk of chunks) {
+          if (chunkDelayMs) await new Promise((resolve) => setTimeout(resolve, chunkDelayMs))
+          if (signal?.aborted) throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
+          chunksRead++
+          controller.enqueue(encoder.encode(sse({ choices: [{ delta: { content: chunk.text ?? '' }, finish_reason: chunk.finishReason ?? null }] })))
+        }
+        if (streamError) controller.enqueue(encoder.encode(sse({ error: streamError })))
+        else controller.enqueue(encoder.encode(sse('[DONE]')))
+        controller.close()
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+  })
+  return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })
 })
 
 const getPublishedFaqs = vi.fn(async () => [])
@@ -60,24 +72,30 @@ function chatRequest(body: unknown, headers: Record<string, string> = {}) {
 }
 
 const oneQuestion = { messages: [{ role: 'user', content: 'What services do you offer?' }] }
-const TEST_KEY = 'AIza-test-key-do-not-log'
+const TEST_KEY = 'gsk_test-key-do-not-log'
 
-describe('POST /api/chat (Gemini)', () => {
+describe('POST /api/chat (Groq)', () => {
   beforeEach(() => {
     vi.resetModules()
-    vi.stubEnv('GEMINI_API_KEY', TEST_KEY)
-    generateContentStream.mockClear()
-    clientOptions.length = 0
-    chunks = [{ text: 'We build ' }, { text: 'AI agents.', candidates: [{ finishReason: 'STOP' }] }]
-    failure = null
+    vi.stubEnv('GROQ_API_KEY', TEST_KEY)
+    vi.stubGlobal('fetch', fakeFetch)
+    fakeFetch.mockClear()
+    groqCalls.length = 0
+    chunks = [{ text: 'We build ' }, { text: 'AI agents.', finishReason: 'stop' }]
+    streamError = null
+    httpError = null
     chunkDelayMs = 0
     chunksRead = 0
     overloadedCalls = 0
-    callCount = 0
+    rateLimitedCalls = 0
+    rateLimitRetryAfter = '1'
   })
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
 
-  it('streams Gemini’s reply as plain text', async () => {
+  it('streams Groq’s reply as plain text', async () => {
     const { POST } = await import('./route')
     const response = await POST(chatRequest(oneQuestion))
 
@@ -86,13 +104,20 @@ describe('POST /api/chat (Gemini)', () => {
     expect(await response.text()).toBe('We build AI agents.')
   })
 
-  it('authenticates with GEMINI_API_KEY from the server environment', async () => {
+  it('authenticates with GROQ_API_KEY from the server environment', async () => {
     const { POST } = await import('./route')
     await (await POST(chatRequest(oneQuestion))).text()
-    expect(clientOptions).toEqual([{ apiKey: TEST_KEY }])
+    expect(groqCalls[0].headers.get('authorization')).toBe(`Bearer ${TEST_KEY}`)
   })
 
-  it('calls the Flash model with the site knowledge, the full chat history, low thinking, and a reply cap', async () => {
+  it('never sends the API key to the browser', async () => {
+    const { POST } = await import('./route')
+    const response = await POST(chatRequest(oneQuestion))
+    expect(await response.text()).not.toContain(TEST_KEY)
+    expect([...response.headers.values()].join(' ')).not.toContain(TEST_KEY)
+  })
+
+  it('calls the Groq model with the site knowledge, the full chat history, low reasoning, streaming, and a reply cap', async () => {
     const history = {
       messages: [
         { role: 'user', content: 'Hi' },
@@ -103,27 +128,31 @@ describe('POST /api/chat (Gemini)', () => {
     const { POST } = await import('./route')
     await (await POST(chatRequest(history))).text()
 
-    const params = generateContentStream.mock.calls[0][0]
-    expect(params.model).toBe('gemini-3.5-flash')
-    expect(params.contents).toEqual([
-      { role: 'user', parts: [{ text: 'Hi' }] },
-      { role: 'model', parts: [{ text: 'Hello! How can I help?' }] },
-      { role: 'user', parts: [{ text: 'What services do you offer?' }] },
+    const body = groqCalls[0].body as { model: string; messages: { role: string; content: string }[] } & Record<string, unknown>
+    expect(body.model).toBe('openai/gpt-oss-20b')
+    expect(body.stream).toBe(true)
+    expect(body.messages[0].role).toBe('system')
+    expect(body.messages[0].content).toContain('Intelligent Lead Management')
+    expect(body.messages[0].content).toContain('What kind of businesses do you work with?')
+    expect(body.messages.slice(1)).toEqual([
+      { role: 'user', content: 'Hi' },
+      { role: 'assistant', content: 'Hello! How can I help?' },
+      { role: 'user', content: 'What services do you offer?' },
     ])
-    expect(params.config.systemInstruction).toContain('Intelligent Lead Management')
-    expect(params.config.systemInstruction).toContain('What kind of businesses do you work with?')
-    expect(params.config.maxOutputTokens).toBe(2048)
-    expect(params.config.thinkingConfig).toEqual({ thinkingLevel: 'LOW' })
+    expect(body.max_completion_tokens).toBe(1024)
+    expect(body.reasoning_effort).toBe('low')
+    // Only the visible answer is streamed, never the model's hidden reasoning.
+    expect(body.include_reasoning).toBe(false)
   })
 
-  it('reports that chat is unavailable (without calling Gemini) when GEMINI_API_KEY is not set', async () => {
-    vi.stubEnv('GEMINI_API_KEY', '')
+  it('reports that chat is unavailable (without calling Groq) when GROQ_API_KEY is not set', async () => {
+    vi.stubEnv('GROQ_API_KEY', '')
     const { POST } = await import('./route')
     const response = await POST(chatRequest(oneQuestion))
 
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({ error: expect.stringMatching(/contact form/i) })
-    expect(generateContentStream).not.toHaveBeenCalled()
+    expect(fakeFetch).not.toHaveBeenCalled()
   })
 
   it.each([
@@ -137,14 +166,14 @@ describe('POST /api/chat (Gemini)', () => {
     const { POST } = await import('./route')
     const response = await POST(chatRequest(body))
     expect(response.status).toBe(400)
-    expect(generateContentStream).not.toHaveBeenCalled()
+    expect(fakeFetch).not.toHaveBeenCalled()
   })
 
   it('refuses calls from other websites', async () => {
     const { POST } = await import('./route')
     const response = await POST(chatRequest(oneQuestion, { origin: 'https://evil.example' }))
     expect(response.status).toBe(403)
-    expect(generateContentStream).not.toHaveBeenCalled()
+    expect(fakeFetch).not.toHaveBeenCalled()
   })
 
   it('limits each visitor to 20 messages per 10 minutes', async () => {
@@ -153,7 +182,7 @@ describe('POST /api/chat (Gemini)', () => {
     const response = await POST(chatRequest(oneQuestion))
 
     expect(response.status).toBe(429)
-    expect(generateContentStream).toHaveBeenCalledTimes(20)
+    expect(fakeFetch).toHaveBeenCalledTimes(20)
   })
 
   it('adds the published FAQs to the system instruction', async () => {
@@ -163,21 +192,17 @@ describe('POST /api/chat (Gemini)', () => {
     const { POST } = await import('./route')
     await (await POST(chatRequest(oneQuestion))).text()
 
-    expect(generateContentStream.mock.calls[0][0].config.systemInstruction).toContain('Do you work remotely?')
+    expect((groqCalls[0].body.messages as { content: string }[])[0].content).toContain('Do you work remotely?')
   })
 
-  it.each([
-    ['the reply is stopped by a safety filter', [{ candidates: [{ finishReason: 'SAFETY' }] }]],
-    ['the question itself is blocked', [{ promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }]],
-  ])('points to the contact form when %s', async (_, blocked) => {
-    chunks = blocked
+  it('points to the contact form when the content filter stops the answer', async () => {
+    chunks = [{ text: '', finishReason: 'content_filter' }]
     const { POST } = await import('./route')
     expect(await (await POST(chatRequest(oneQuestion))).text()).toMatch(/contact form/i)
   })
 
   it('ends with a friendly note and logs a key-free diagnosis when the API fails mid-reply', async () => {
-    const { ApiError } = await import('@google/genai')
-    failure = new ApiError({ status: 500, message: JSON.stringify({ error: { code: 500, message: 'Internal', status: 'INTERNAL' } }) })
+    streamError = { message: 'Internal server error', type: 'internal_server_error' }
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { POST } = await import('./route')
     const text = await (await POST(chatRequest(oneQuestion))).text()
@@ -185,22 +210,20 @@ describe('POST /api/chat (Gemini)', () => {
     expect(text).toMatch(/^We build AI agents\./)
     expect(text).toMatch(/contact form/i)
     const entry = JSON.parse(errorLog.mock.calls.find((call) => String(call[0]).includes('chat_api_error'))![0])
-    expect(entry).toMatchObject({ event: 'chat_api_error', provider: 'gemini', model: 'gemini-3.5-flash', kind: 'server', status: 500, keyFormat: 'ok' })
+    expect(entry).toMatchObject({ event: 'chat_api_error', provider: 'groq', model: 'openai/gpt-oss-20b', kind: 'server', status: 500, keyFormat: 'ok' })
     expect(errorLog.mock.calls.flat().join(' ')).not.toContain(TEST_KEY)
     errorLog.mockRestore()
   })
 
-  it('asks visitors to retry shortly when Gemini is overloaded or out of quota', async () => {
-    const { ApiError } = await import('@google/genai')
-    chunks = []
-    failure = new ApiError({ status: 429, message: JSON.stringify({ error: { code: 429, message: 'Quota exceeded', status: 'RESOURCE_EXHAUSTED' } }) })
+  it('asks visitors to retry shortly when the free-tier limit is reached', async () => {
+    httpError = [429, { error: { message: 'Rate limit reached for requests per day', type: 'requests', code: 'rate_limit_exceeded' } }, { 'retry-after': '3600' }]
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { POST } = await import('./route')
     expect(await (await POST(chatRequest(oneQuestion))).text()).toMatch(/busy/i)
     errorLog.mockRestore()
   })
 
-  it('stops reading from Gemini, quietly, when the visitor disconnects mid-reply', async () => {
+  it('stops reading from Groq, quietly, when the visitor disconnects mid-reply', async () => {
     chunks = [{ text: 'one ' }, { text: 'two ' }, { text: 'three ' }, { text: 'four' }]
     chunkDelayMs = 20
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -216,14 +239,14 @@ describe('POST /api/chat (Gemini)', () => {
     errorLog.mockRestore()
   })
 
-  it('retries quietly when Gemini is briefly overloaded before replying, then streams the answer', async () => {
+  it('retries quietly when Groq is briefly overloaded before replying, then streams the answer', async () => {
     overloadedCalls = 2
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { POST } = await import('./route')
     const text = await (await POST(chatRequest(oneQuestion))).text()
 
     expect(text).toBe('We build AI agents.')
-    expect(callCount).toBe(3)
+    expect(fakeFetch).toHaveBeenCalledTimes(3)
     expect(errorLog).not.toHaveBeenCalled()
     errorLog.mockRestore()
   })
@@ -235,24 +258,36 @@ describe('POST /api/chat (Gemini)', () => {
     const text = await (await POST(chatRequest(oneQuestion))).text()
 
     expect(text).toMatch(/busy/i)
-    expect(callCount).toBe(3)
+    expect(fakeFetch).toHaveBeenCalledTimes(3)
     expect(errorLog).toHaveBeenCalledTimes(1)
     errorLog.mockRestore()
   })
 
-  it('does not retry a quota error, which a retry cannot fix', async () => {
-    const { ApiError } = await import('@google/genai')
-    chunks = []
-    failure = new ApiError({ status: 429, message: JSON.stringify({ error: { code: 429, message: 'Quota exceeded', status: 'RESOURCE_EXHAUSTED' } }) })
+  it('waits out a rate limit that resets within a few seconds, then answers', async () => {
+    rateLimitedCalls = 1
+    rateLimitRetryAfter = '0'
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { POST } = await import('./route')
+    const text = await (await POST(chatRequest(oneQuestion))).text()
+
+    expect(text).toBe('We build AI agents.')
+    expect(fakeFetch).toHaveBeenCalledTimes(2)
+    expect(errorLog).not.toHaveBeenCalled()
+    errorLog.mockRestore()
+  })
+
+  it('does not retry a long rate limit (such as the daily cap), which a quick retry cannot fix', async () => {
+    rateLimitedCalls = 5
+    rateLimitRetryAfter = '3600'
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { POST } = await import('./route')
     await (await POST(chatRequest(oneQuestion))).text()
 
-    expect(callCount).toBe(1)
+    expect(fakeFetch).toHaveBeenCalledTimes(1)
     errorLog.mockRestore()
   })
 
-  it('gives up within its time budget when Gemini is too slow, with the friendly busy message instead of a timeout', async () => {
+  it('gives up within its time budget when Groq is too slow, with the friendly busy message instead of a timeout', async () => {
     vi.stubEnv('CHAT_REPLY_DEADLINE_MS', '150')
     chunks = [{ text: 'never ' }, { text: 'arrives' }]
     chunkDelayMs = 400
