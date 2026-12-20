@@ -24,9 +24,15 @@ describe('globals.css', () => {
   })
 
   it('gives alternate sections a flat wash rather than a gradient', () => {
-    const wash = rule('.section-alt')
+    const wash = rule('.section-alt::before')
     expect(wash).toMatch(/background-color:\s*var\(--bg-secondary\)/)
-    expect(wash).not.toContain('gradient')
+    expect(wash).not.toContain('background-image')
+    // The section itself stays clear, so the page's grid and network show through the tint.
+    expect(rule('.section-alt')).not.toContain('background')
+  })
+
+  it('draws one seamless grid behind every public page', () => {
+    expect(rule('body:has([data-site-background])')).toMatch(/background-size:\s*56px 56px/)
   })
 
   it('stops every looping background animation for reduced motion', () => {

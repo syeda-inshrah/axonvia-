@@ -9,7 +9,8 @@ import { Logo } from '@/components/ui/Logo'
 import { sectionLinks } from '@/components/sections/section-links'
 
 export function Navbar({ home = true }: { home?: boolean }) {
-  const links = sectionLinks(home)
+  // "Services" opens its own page from everywhere, the homepage included.
+  const links = sectionLinks(home).map((link) => (link.href === '#services' ? { ...link, href: '/services' } : link))
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 

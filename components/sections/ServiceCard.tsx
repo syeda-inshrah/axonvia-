@@ -16,17 +16,33 @@ type Service = {
  * A service card that expands to show what's included. The toggle is a real button (keyboard, touch and screen
  * readers get aria-expanded), the panel opens by animating its grid row from 0fr to 1fr (no layout measuring in
  * script), and while closed it is inert so its content can't be tabbed into. The links to the in-depth pages stay
- * visible at all times. Reduced motion: the panel opens instantly.
+ * visible at all times. Reduced motion: the panel opens instantly. On the services page, `visual` adds an
+ * illustration and `feature` makes the larger lead card, which starts open.
  */
-export function ServiceCard({ service, icon }: { service: Service; icon: ReactNode }) {
-  const [open, setOpen] = useState(false)
+export function ServiceCard({
+  service,
+  icon,
+  visual,
+  feature = false,
+}: {
+  service: Service
+  icon: ReactNode
+  visual?: ReactNode
+  feature?: boolean
+}) {
+  const [open, setOpen] = useState(feature)
   const panelId = useId()
 
   return (
-    <TiltCard className={`flex flex-col p-7 ${open ? 'border-[var(--border-glow)]!' : ''}`}>
+    <TiltCard className={`flex flex-col ${feature ? 'p-7 md:p-10' : 'p-7'} ${open ? 'border-[var(--border-glow)]!' : ''}`}>
       {icon}
-      <h3 className="mt-6 text-xl font-semibold text-[var(--text-primary)]">{service.title}</h3>
-      <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{service.description}</p>
+      <h3 className={`mt-6 font-semibold text-[var(--text-primary)] ${feature ? 'text-2xl md:text-4xl' : 'text-xl'}`}>{service.title}</h3>
+      <p
+        className={`mt-3 leading-relaxed text-[var(--text-secondary)] ${feature ? 'max-w-[32rem] md:text-lg' : 'text-[0.9375rem]'}`}
+      >
+        {service.description}
+      </p>
+      {visual}
 
       <div className="mt-auto pt-5">
         <button

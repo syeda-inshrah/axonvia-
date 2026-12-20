@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { PortfolioCarousel } from './PortfolioCarousel'
@@ -40,6 +41,15 @@ describe('PortfolioCarousel', () => {
     expect(screen.getByText('First caption')).toBeInTheDocument()
   })
 
+  it('loops once there are enough cards, so the active one always has a neighbour on both sides', () => {
+    const slides = ['A', 'B', 'C', 'D', 'E'].map((title) => ({ image: '/a.webp', alt: title, title, caption: `${title} caption` }))
+    render(<PortfolioCarousel projects={[{ ...demo, slides }]} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous project view' }))
+    expect(screen.getByText('E caption')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next project view' }))
+    expect(screen.getByText('A caption')).toBeInTheDocument()
+  })
+
   it('shows "View Project" only when the project has a link', () => {
     const { unmount } = render(<PortfolioCarousel projects={[demo]} />)
     expect(screen.queryByRole('link', { name: /View Project/ })).not.toBeInTheDocument()
@@ -57,8 +67,17 @@ describe('OurFinestWork', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Our Finest Work' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Aurel Estates' })).toBeInTheDocument()
     expect(screen.getByText('Axonvia portfolio demo')).toBeInTheDocument()
-    expect(screen.getByText('Luxury Real Estate & AI Automation')).toBeInTheDocument()
-    expect(portfolio[0].slides.every((slide) => slide.image.startsWith('/portfolio/aurel-estates/'))).toBe(true)
+    expect(screen.getByText('Real Estate · Web Development · Automation')).toBeInTheDocument()
+    expect(screen.getByText(/featuring intelligent property matching, advanced filters/)).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'View Live Demo' })
+    expect(link).toHaveAttribute('href', 'https://aurelestate.vercel.app/')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('points every slide at an image that exists', () => {
+    expect(portfolio[0].slides[0].image).toBe('/images/projects/aurel-estates.webp')
+    for (const slide of portfolio.flatMap((project) => project.slides))
+      expect(existsSync(`public${slide.image}`), slide.image).toBe(true)
   })
 
   it('renders nothing without projects', () => {

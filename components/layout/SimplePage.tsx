@@ -10,7 +10,6 @@ export function SimplePage({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-screen px-5 pb-24 md:px-10">
       <AmbientBackground />
-      <div aria-hidden="true" className="grid-lines pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70vh]" />
       <header className="mx-auto flex h-20 max-w-[1200px] items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
           <Logo className="h-7 w-7" />

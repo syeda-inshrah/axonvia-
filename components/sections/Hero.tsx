@@ -44,8 +44,7 @@ export function Hero() {
 
   return (
     <section ref={section} className="relative isolate flex min-h-[100svh] items-center overflow-hidden px-5 pb-24 pt-28 md:px-10">
-      <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10" />
-      <div className="absolute -right-[35%] top-16 -z-10 aspect-square w-[110vw] opacity-60 sm:-right-[20%] sm:w-[80vw] lg:-right-[6%] lg:top-1/2 lg:w-[min(58vw,860px)] lg:-translate-y-1/2 lg:opacity-100">
+      <div className="absolute -right-[28%] top-20 -z-10 aspect-square w-[96vw] opacity-60 sm:-right-[15%] sm:w-[70vw] lg:right-0 lg:top-1/2 lg:w-[min(50vw,740px)] lg:-translate-y-1/2 lg:opacity-100">
         {/* Positioning lives on the wrapper; GSAP animates this inner layer's transform freely. */}
         <div data-intro data-hero-core className="h-full w-full">
           <NeuralCore />

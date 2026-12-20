@@ -48,7 +48,6 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
   return (
     <PageShell jsonLd={landingJsonLd(page)}>
       <section className="relative isolate overflow-hidden px-5 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
-        <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10" />
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <Breadcrumbs

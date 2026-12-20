@@ -1,9 +1,9 @@
 /**
  * Portfolio entries for the homepage "Our Finest Work" carousel. Add a project by appending an entry; each slide
  * becomes one card. Only list real Axonvia work: a client project needs the client's permission, and a demo must
- * be labelled as one (`label`). `link` is optional: the "View Project" button appears only when it is set.
+ * be labelled as one (`label`). `link` is optional: the button to the project appears only when it is set.
  *
- * Screenshots live in /public/portfolio/<slug>/ at 1440×900 (16:10), WebP.
+ * Screenshots are 16:10 WebP: the lead image in /public/images/projects/, further views in /public/portfolio/<slug>/.
  */
 export type PortfolioSlide = {
   image: string
@@ -17,10 +17,14 @@ export type PortfolioProject = {
   slug: string
   name: string
   category: string
+  /** What the project is, shown with every view. */
+  description?: string
   /** Shown as a pill, e.g. "Axonvia portfolio demo". */
   label?: string
   /** A public URL for the live project, when there is one. */
   link?: string
+  /** Button text for `link`; "View Project" by default. */
+  linkLabel?: string
   /** A short note shown under the caption, e.g. that listings and images are fictional. */
   disclosure?: string
   slides: PortfolioSlide[]
@@ -30,18 +34,20 @@ export const portfolio: PortfolioProject[] = [
   {
     slug: 'aurel-estates',
     name: 'Aurel Estates',
-    category: 'Luxury Real Estate & AI Automation',
+    category: 'Real Estate · Web Development · Automation',
+    description:
+      'A luxury real estate platform featuring intelligent property matching, advanced filters, viewing requests and lead management.',
     label: 'Axonvia portfolio demo',
-    // Not deployed yet: add its public URL here when it goes live and the "View Project" button will appear.
-    link: undefined,
+    link: 'https://aurelestate.vercel.app/',
+    linkLabel: 'View Live Demo',
     disclosure:
       'A demo project built by Axonvia, not a client engagement. Listings are fictional and photos are AI-generated concepts.',
     slides: [
       {
-        image: '/portfolio/aurel-estates/home.webp',
+        image: '/images/projects/aurel-estates.webp',
         alt: 'Aurel Estates homepage: a stone villa at dusk under the headline “Beyond a property. A place to belong.”',
         title: 'Editorial homepage',
-        caption: 'A luxury real estate website with a calm, editorial look, designed to feel like a premium brokerage.',
+        caption: 'A calm, editorial first impression, designed to feel like a premium brokerage.',
       },
       {
         image: '/portfolio/aurel-estates/listings.webp',

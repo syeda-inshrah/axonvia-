@@ -108,8 +108,19 @@ p {
   background-size: 100% 1px;
 }
 
+/* The tint sits on its own layer, translucent and faded at both ends, so the page's grid and network carry on
+   through it and sections melt into each other. */
 .section-alt {
+  position: relative;
+}
+.section-alt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background-color: var(--bg-secondary);
+  opacity: 0.6;
+  mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent);
 }
 
 /* Gradient text for the few places the brand gradient carries a word or numeral. */
@@ -120,13 +131,13 @@ p {
   color: transparent;
 }
 
-/* Hairline grid used on light panels, faded at the edges. */
-.grid-lines {
+/* Hairline grid behind every section of the site. It is the page's own background (only on pages that render
+   AmbientBackground, so never in the admin), which keeps it seamless from top to bottom and free to scroll. */
+body:has([data-site-background]) {
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
 }
 
 .dot-grid {
@@ -153,6 +164,16 @@ p {
 .ambient-a { animation: ambient-a 28s ease-in-out infinite; }
 .ambient-b { animation: ambient-b 34s ease-in-out infinite; }
 .ambient-c { animation: ambient-c 40s ease-in-out infinite; }
+
+/* The service cards' pulse travelling along its pipeline (components/sections/ServicesShowcase.tsx). */
+@keyframes pipeline {
+  0%, 100% { left: 4%; }
+  50% { left: calc(96% - 0.5rem); }
+}
+.pipeline-pulse {
+  left: 4%;
+  animation: pipeline 3.2s ease-in-out infinite;
+}
 
 /* Signature glass (components/motion/GlassFill.tsx). --fill is the liquid level as a share of the glass's inner
    height (y 34 to 313 in the viewBox). Without JavaScript, or for reduced motion, it shows a still level; with
@@ -228,6 +249,7 @@ p {
   .ambient-a,
   .ambient-b,
   .ambient-c,
+  .pipeline-pulse,
   .glass-wave-front,
   .glass-wave-back,
   .glass-ice,

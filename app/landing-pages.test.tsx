@@ -11,7 +11,7 @@ import AgencyPage, { metadata as agencyMeta } from './agency-ai-automation/page'
 import EcommercePage, { metadata as ecommerceMeta } from './ecommerce-ai-automation/page'
 import HomeServicesPage, { metadata as homeServicesMeta } from './home-services-ai-automation/page'
 import { industryLandingPages, landingPages } from '@/lib/landing-pages'
-import { industryPages } from '@/lib/site'
+import { industryPages, services } from '@/lib/site'
 
 vi.mock('@/app/actions/contact', () => ({ submitContactForm: vi.fn() }))
 vi.mock('@/app/actions/newsletter', () => ({ subscribeNewsletter: vi.fn() }))
@@ -143,6 +143,12 @@ describe('industry pages', () => {
 describe('services hub', () => {
   it('links every solution page and gives each core service an anchor the footer links to', () => {
     const { container } = render(<ServicesPage />)
+    for (const { slug, title, description } of services) {
+      const card = container.querySelector(`#all-services li#${slug}`)
+      expect(card).toHaveTextContent(title)
+      expect(card).toHaveTextContent(description)
+      expect(card?.querySelector('a[href="#final-cta"]')).not.toBeNull()
+    }
     for (const path of ['/ai-voice-agents', '/ai-chatbots', ...industryPages.map((industry) => industry.path)]) {
       expect(container.querySelector(`main a[href="${path}"]`)).not.toBeNull()
     }

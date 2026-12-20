@@ -11,13 +11,22 @@ const SPRING = { stiffness: 180, damping: 18, mass: 0.5 }
  * soft glare follows the pointer across its surface, with a blue-to-violet hairline on hover. Mouse only, so
  * touch scrolling never tilts it; still for visitors who prefer reduced motion.
  */
-export function TiltCard({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function TiltCard({
+  children,
+  className = '',
+  maxTilt = MAX_TILT,
+}: {
+  children: ReactNode
+  className?: string
+  /** Steepest angle in degrees; use less on large cards. */
+  maxTilt?: number
+}) {
   const reduced = useReducedMotion()
   const px = useMotionValue(0.5)
   const py = useMotionValue(0.5)
   const hover = useSpring(0, SPRING)
-  const rotateY = useSpring(useTransform(px, [0, 1], [-MAX_TILT, MAX_TILT]), SPRING)
-  const rotateX = useSpring(useTransform(py, [0, 1], [MAX_TILT, -MAX_TILT]), SPRING)
+  const rotateY = useSpring(useTransform(px, [0, 1], [-maxTilt, maxTilt]), SPRING)
+  const rotateX = useSpring(useTransform(py, [0, 1], [maxTilt, -maxTilt]), SPRING)
   const lift = useTransform(hover, [0, 1], [0, -6])
   const glareX = useTransform(px, (v) => `${v * 100}%`)
   const glareY = useTransform(py, (v) => `${v * 100}%`)

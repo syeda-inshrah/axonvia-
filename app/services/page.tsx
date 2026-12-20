@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Section, SectionHeader } from '@/components/ui/SectionHeader'
 import { TiltCard } from '@/components/ui/TiltCard'
 import { BookingButton } from '@/components/ui/BookingButton'
 import { buttonClasses } from '@/components/ui/buttonStyles'
 import { FaqAccordion } from '@/components/sections/FaqAccordion'
 import { Process } from '@/components/sections/Process'
+import { ServicesShowcase } from '@/components/sections/ServicesShowcase'
 import { Breadcrumbs, PageShell } from '@/components/landing/PageShell'
 import { ORG_ID, breadcrumb } from '@/components/landing/landing-json-ld'
 import { industryLandingPages, landingPages, solutionLandingPages } from '@/lib/landing-pages'
@@ -81,7 +82,6 @@ export default function ServicesPage() {
   return (
     <PageShell jsonLd={jsonLd}>
       <section className="relative isolate overflow-hidden px-5 pb-16 pt-28 md:px-10 md:pb-20 md:pt-36">
-        <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10" />
         <div className="mx-auto max-w-[1200px]">
           <Breadcrumbs trail={TRAIL} />
           <p className="mt-6 text-sm font-medium text-[var(--accent-purple)]">AI automation agency</p>
@@ -102,7 +102,16 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <Section labelledBy="solutions-title" className="!pt-4 md:!pt-6">
+      <Section id="all-services" labelledBy="all-services-title" className="pt-4! md:pt-6!">
+        <SectionHeader
+          id="all-services-title"
+          title="Everything we build"
+          subtitle="Five core services that can stand alone or work together as one system."
+        />
+        <ServicesShowcase />
+      </Section>
+
+      <Section labelledBy="solutions-title">
         <h2 id="solutions-title" data-reveal className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] md:text-3xl">
           Popular solutions
         </h2>
@@ -144,49 +153,6 @@ export default function ServicesPage() {
             </li>
           ))}
         </ul>
-      </Section>
-
-      <Section id="all-services" wash labelledBy="all-services-title">
-        <SectionHeader
-          id="all-services-title"
-          title="Everything we build"
-          subtitle="Five core services that can stand alone or work together as one system."
-        />
-        <div className="mt-14 divide-y divide-[var(--rule)] md:mt-16">
-          {services.map((service) => {
-            const deeper = service.links.filter((link) => !link.href.startsWith('/services'))
-            return (
-              <article key={service.slug} id={service.slug} data-reveal className="grid scroll-mt-24 grid-cols-1 gap-6 py-10 first:pt-0 md:grid-cols-12 md:gap-10">
-                <div className="md:col-span-5">
-                  <h3 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">{service.title}</h3>
-                  <p className="mt-3 text-[var(--text-secondary)]">{service.description}</p>
-                  {deeper.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                      {deeper.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          className="link-underline group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"
-                        >
-                          {link.label}
-                          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <ul className="space-y-2.5 md:col-span-6 md:col-start-7">
-                  {service.examples.map((example) => (
-                    <li key={example} className="flex items-start gap-2.5 text-[var(--text-primary)]">
-                      <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
-                      {example}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            )
-          })}
-        </div>
       </Section>
 
       <Process />

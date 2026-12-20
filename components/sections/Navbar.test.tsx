@@ -65,7 +65,7 @@ describe('Navbar', () => {
     render(<Navbar />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     expect(Array.from(nav.querySelectorAll('a'), (a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Services', '#services'],
+      ['Services', '/services'],
       ['How it works', '#how-it-works'],
       ['About', '#about'],
       ['FAQ', '#faq'],
