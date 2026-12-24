@@ -1,5 +1,6 @@
 // next.config.test.ts
 import { describe, expect, it } from 'vitest'
+import sitemap from './app/sitemap'
 import nextConfig from './next.config'
 
 async function headersFor(source: string) {
@@ -38,6 +39,22 @@ describe('security headers', () => {
 })
 
 describe('redirects', () => {
+  it.each([
+    ['/ecommerce-ai-automation-4', '/ecommerce-ai-automation'],
+    ['/ai-chatbots-1', '/ai-chatbots'],
+    ['/ai-voice-agents-0', '/ai-voice-agents'],
+    ['/ai-voice-agents-5', '/ai-voice-agents'],
+    ['/ai-voice-agents-6', '/ai-voice-agents'],
+  ])('redirects %s directly to its canonical sitemap page', async (source, destination) => {
+    const rules = (await nextConfig.redirects?.()) ?? []
+    expect(rules.filter(rule => rule.source === source)).toEqual([{ source, destination, permanent: true }])
+    expect(rules.some(rule => rule.source === destination)).toBe(false)
+    const paths = sitemap().map(entry => new URL(entry.url).pathname)
+    expect(paths).toContain(destination)
+    expect(paths).not.toContain(source)
+  })
+
+
   it('sends the default Vercel domain to the canonical domain, keeping the path', async () => {
     const rules = (await nextConfig.redirects?.()) ?? []
     expect(rules).toContainEqual({

@@ -1,3 +1,4 @@
+import { caseStudies } from '@/lib/case-studies'
 import Link from 'next/link'
 import { ArrowRight, Check, CircleAlert } from 'lucide-react'
 import { Section, SectionHeader } from '@/components/ui/SectionHeader'
@@ -38,6 +39,7 @@ function RelatedLinks({ links }: { links: { href: string; label: string }[] }) {
  * industry page. Industry pages add pain points, example workflows and benefits around the shared sections.
  */
 export function LandingPage({ page }: { page: LandingPageContent }) {
+  const study = caseStudies.find(project => project.industryPath === page.path)
   const relatedServices = [
     ...solutionLandingPages.filter((other) => other.path !== page.path).map((other) => ({ href: other.path, label: other.name })),
     { href: '/services', label: 'All AI automation services' },
@@ -201,6 +203,11 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
           Related services
         </h2>
         <RelatedLinks links={relatedServices} />
+        {study && (
+          <Link href={study.path} className="link-underline mt-8 inline-flex items-center gap-2 font-medium">
+            Explore the {study.name} demo case study <ArrowRight aria-hidden className="size-4 shrink-0" />
+          </Link>
+        )}
         {relatedIndustries.length > 0 && (
           <>
             <h3 data-reveal className="mt-12 text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">

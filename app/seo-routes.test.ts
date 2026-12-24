@@ -25,6 +25,9 @@ describe('sitemap.xml', () => {
       'https://www.axonviaai.com/agency-ai-automation',
       'https://www.axonviaai.com/ecommerce-ai-automation',
       'https://www.axonviaai.com/home-services-ai-automation',
+      'https://www.axonviaai.com/portfolio',
+      'https://www.axonviaai.com/portfolio/aurel-estates',
+      'https://www.axonviaai.com/portfolio/velora-commerce',
       'https://www.axonviaai.com/privacy',
       'https://www.axonviaai.com/terms',
     ])

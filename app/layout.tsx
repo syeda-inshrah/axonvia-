@@ -32,9 +32,9 @@ const plexMono = IBM_Plex_Mono({
 const scriptFlag = `document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('intro-timeout')},3000)`
 
 // Kept under ~60 characters so search results show it whole.
-const title = 'AI Automation Agency: Workflows, Leads & AI Agents | Axonvia'
+const title = 'AI Automation for Real Estate & E-commerce | Axonvia'
 const description =
-  'AI automation agency for US and international businesses: AI chatbots, AI voice agents, lead management and workflow automation. Book a free automation audit.'
+  'Axonvia builds AI automation for US real estate agencies and e-commerce stores. Explore custom AI development services for lead follow-up and customer support.'
 
 // All absolute URLs (Open Graph, canonical, share images) resolve against SITE_URL (lib/site.ts). Canonical
 // URLs are set per page, so no page inherits the homepage's. The share image is app/opengraph-image.tsx.

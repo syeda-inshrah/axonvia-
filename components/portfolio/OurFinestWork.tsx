@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { portfolio, type PortfolioProject } from '@/lib/portfolio'
 import { PortfolioCarousel } from './PortfolioCarousel'
@@ -20,6 +21,9 @@ export function OurFinestWork({ projects = portfolio }: { projects?: PortfolioPr
       <div className="mt-14 md:mt-16">
         <PortfolioCarousel projects={projects} />
       </div>
+      <p className="mt-8 text-center font-medium">
+        <Link href="/portfolio" className="link-underline">Explore all demo case studies →</Link>
+      </p>
     </section>
   )
 }

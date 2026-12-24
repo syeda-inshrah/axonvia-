@@ -483,8 +483,10 @@ export const ecommerce: LandingPageContent = {
   path: '/ecommerce-ai-automation',
   name: 'E-commerce AI Automation',
   industry: 'E-commerce stores and online brands',
-  metaTitle: 'E-commerce AI Automation & AI Customer Support',
+  metaTitle: 'E-commerce AI Automation for Online Stores',
   description:
+    'Explore AI customer support automation for e-commerce. Answer order questions, guide shoppers through returns and follow up on abandoned carts.',
+  cardDescription:
     'AI automation for online stores: AI customer support, order-status answers, returns, abandoned cart follow-up and store operations kept in sync.',
   eyebrow: 'AI automation for e-commerce',
   h1: 'E-commerce AI automation that answers shoppers and takes care of store admin',

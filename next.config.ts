@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
   // index one copy. Preview deployments (other *.vercel.app hosts) are not affected.
   async redirects() {
     return [
+      { source: '/ecommerce-ai-automation-4', destination: '/ecommerce-ai-automation', permanent: true },
+      { source: '/ai-chatbots-1', destination: '/ai-chatbots', permanent: true },
+      { source: '/ai-voice-agents-0', destination: '/ai-voice-agents', permanent: true },
+      { source: '/ai-voice-agents-5', destination: '/ai-voice-agents', permanent: true },
+      { source: '/ai-voice-agents-6', destination: '/ai-voice-agents', permanent: true },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'axonvia.vercel.app' }],

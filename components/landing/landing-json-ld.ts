@@ -23,6 +23,7 @@ export function landingJsonLd(page: LandingPageContent) {
         name: page.name,
         serviceType: page.name,
         description: page.description,
+        mainEntityOfPage: url,
         url,
         provider: { '@type': 'Organization', '@id': ORG_ID, name: siteConfig.name, url: SITE_URL },
         areaServed: [{ '@type': 'Country', name: 'United States' }, 'Worldwide'],

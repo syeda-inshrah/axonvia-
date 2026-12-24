@@ -120,7 +120,7 @@ export default function ServicesPage() {
             <li key={page.path} data-reveal>
               <TiltCard className="h-full p-7">
                 <h3 className="text-xl font-semibold text-[var(--text-primary)]">{page.name}</h3>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{page.description.split('. ')[0]}.</p>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{(page.cardDescription ?? page.description).split('. ')[0]}.</p>
                 <Link
                   href={page.path}
                   className="link-underline group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"
@@ -141,7 +141,7 @@ export default function ServicesPage() {
             <li key={page.path} data-reveal>
               <TiltCard className="h-full p-7">
                 <h3 className="text-xl font-semibold text-[var(--text-primary)]">{industryLabel(page.path)}</h3>
-                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{industrySummary(page.description)}</p>
+                <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{industrySummary(page.cardDescription ?? page.description)}</p>
                 <Link
                   href={page.path}
                   className="link-underline group mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-cyan)]"

@@ -1,3 +1,4 @@
+import { caseStudies, portfolioPage } from '@/lib/case-studies'
 import type { MetadataRoute } from 'next'
 import { industryPages, siteConfig, solutionPages } from '@/lib/site'
 
@@ -7,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteConfig.url}/`, changeFrequency: 'monthly', priority: 1 },
     { url: `${siteConfig.url}/services`, changeFrequency: 'monthly', priority: 0.9 },
     ...[...solutionPages, ...industryPages].map(({ path }) => ({ url: `${siteConfig.url}${path}`, changeFrequency: 'monthly' as const, priority: 0.9 })),
+    ...[portfolioPage, ...caseStudies].map(({ path }) => ({ url: siteConfig.url + path })),
     { url: `${siteConfig.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${siteConfig.url}/terms`, changeFrequency: 'yearly', priority: 0.3 },
   ]

@@ -17,6 +17,7 @@ export type LandingPageContent = {
   /** Industry pages only: who the page is for, published as the Service's audience. */
   industry?: string
   metaTitle: string
+  cardDescription?: string
   description: string
   eyebrow: string
   h1: string
@@ -37,8 +38,10 @@ export type LandingPageContent = {
 export const voiceAgents: LandingPageContent = {
   path: '/ai-voice-agents',
   name: 'AI Voice Agents',
-  metaTitle: 'AI Voice Agents for Business | AI Receptionist',
+  metaTitle: 'AI Voice Agents for Business Calls & Booking',
   description:
+    'Answer calls, qualify leads and book appointments with AI voice agents for business. Axonvia connects your phone workflows to your CRM and calendar.',
+  cardDescription:
     'Custom AI voice agents that answer calls, qualify callers, book appointments and hand off to your team. For US and international businesses. Book a free audit.',
   eyebrow: 'AI voice agent development',
   h1: 'AI voice agents that answer calls, book appointments and qualify leads',
@@ -151,8 +154,10 @@ export const voiceAgents: LandingPageContent = {
 export const chatbots: LandingPageContent = {
   path: '/ai-chatbots',
   name: 'AI Chatbots',
-  metaTitle: 'AI Chatbots for Business: Website & WhatsApp',
+  metaTitle: 'Custom AI Chatbots for Websites & WhatsApp',
   description:
+    'Give customers answers from your own business information. Axonvia builds AI chatbots for websites and WhatsApp that qualify leads and book appointments.',
+  cardDescription:
     'Custom AI chatbots for your website and WhatsApp that answer from your own information, capture and qualify leads, and book appointments. Book a free audit.',
   eyebrow: 'Custom AI chatbot development',
   h1: 'AI chatbots that answer customers, capture leads and book appointments',
@@ -256,8 +261,10 @@ export const realEstate: LandingPageContent = {
   path: '/real-estate-ai-automation',
   name: 'Real Estate AI Automation',
   industry: 'Real estate agents, brokerages and property managers',
-  metaTitle: 'Real Estate AI Automation for Agents & Brokers',
+  metaTitle: 'AI Automation for Real Estate Agents & Brokers',
   description:
+    'Explore real estate lead automation for US agencies. Respond to inquiries, qualify buyers, schedule showings and sync follow-ups with your CRM.',
+  cardDescription:
     'AI automation for real estate teams: instant lead response, AI follow-up, showing scheduling, and AI chatbots and voice agents connected to your CRM.',
   eyebrow: 'AI automation for real estate',
   h1: 'Real estate AI automation that responds to every lead and keeps follow-up moving',
