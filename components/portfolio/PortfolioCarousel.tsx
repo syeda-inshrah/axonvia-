@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { TiltCard } from '@/components/ui/TiltCard'
@@ -10,7 +11,7 @@ import type { PortfolioProject } from '@/lib/portfolio'
 type Card = {
   project: PortfolioProject
   slide: PortfolioProject['slides'][number]
-  key: string
+  position: number
 }
 
 // How far apart neighbouring cards sit, as a share of the card's width: just under 100%, so the side cards tuck
@@ -103,7 +104,7 @@ export function PortfolioCarousel({ projects }: { projects: PortfolioProject[] }
     project.slides.map((slide, i) => ({
       project,
       slide,
-      key: `${project.slug}-${i}`,
+      position: i + 1,
     })),
   )
   const [active, setActive] = useState(0)
@@ -301,9 +302,9 @@ export function PortfolioCarousel({ projects }: { projects: PortfolioProject[] }
             const opacity = distance <= 1 ? 1 - distance * 0.15 : Math.max(0, 0.85 * (2 - distance))
             return (
               <div
-                key={card.key}
+                key={`${card.project.slug}:${card.slide.image}`}
                 aria-roledescription="slide"
-                aria-label={`${i + 1} of ${cards.length}: ${card.project.name}, ${card.slide.title}`}
+                aria-label={`${card.position} of ${card.project.slides.length}: ${card.project.name}, ${card.slide.title}`}
                 aria-hidden={!isActive}
                 onClick={() => !isActive && go(i)}
                 className="group absolute inset-0 will-change-transform"
@@ -342,7 +343,7 @@ export function PortfolioCarousel({ projects }: { projects: PortfolioProject[] }
         <div data-reveal-copy className="flex items-center gap-4">
           <ArrowButton direction="previous" disabled={!loops && active === 0} onClick={() => go(active - 1)} />
           <span className="min-w-14 text-sm tabular-nums text-[var(--text-muted)]" aria-hidden="true">
-            {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            {String(current.position).padStart(2, '0')} / {String(current.project.slides.length).padStart(2, '0')}
           </span>
           <ArrowButton direction="next" disabled={!loops && active === last} onClick={() => go(active + 1)} />
         </div>
@@ -369,7 +370,12 @@ export function PortfolioCarousel({ projects }: { projects: PortfolioProject[] }
             {current.slide.caption}
           </p>
           {current.project.disclosure && (
-            <p className="mt-3 text-xs text-[var(--text-muted)]">{current.project.disclosure}</p>
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
+              {current.project.disclosure}
+              {current.project.caseStudy && (
+                <> <Link className="link-underline" href={current.project.caseStudy}>View case study →</Link></>
+              )}
+            </p>
           )}
         </div>
 

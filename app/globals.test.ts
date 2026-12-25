@@ -23,22 +23,11 @@ describe('globals.css', () => {
     expect(rule('.link-underline:hover')).toMatch(/background-size:\s*100% 1px/)
   })
 
-  it('gives alternate sections a flat wash rather than a gradient', () => {
-    const wash = rule('.section-alt::before')
-    expect(wash).toMatch(/background-color:\s*var\(--bg-secondary\)/)
-    expect(wash).not.toContain('background-image')
-    // The section itself stays clear, so the page's grid and network show through the tint.
-    expect(rule('.section-alt')).not.toContain('background')
-  })
-
-  it('draws one seamless grid behind every public page', () => {
-    expect(rule('body:has([data-site-background])')).toMatch(/background-size:\s*56px 56px/)
-  })
-
-  it('stops every looping background animation for reduced motion', () => {
-    const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'))
-    for (const loop of ['.ambient-a', '.ambient-b', '.ambient-c']) expect(reduced).toContain(loop)
-    expect(reduced).toMatch(/animation:\s*none !important/)
+  it('keeps public sections white and fades the grid from the hero’s upper left', () => {
+    expect(rule('.section-alt')).toContain('background-color: #fff')
+    expect(rule('body:has([data-site-background])')).not.toContain('gradient')
+    expect(rule('.hero-grid')).toContain('background-size: 56px 56px')
+    expect(rule('.hero-grid')).toMatch(/mask-image: radial-gradient.*at 0% 0%.*transparent/)
   })
 
   it('hides intro and reveal content before GSAP plays it only when scripts run and motion is welcome', () => {

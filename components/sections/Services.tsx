@@ -34,7 +34,7 @@ export function Services() {
               <ServiceCard
                 service={service}
                 icon={
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[image:var(--accent-gradient)] text-white shadow-[0_10px_24px_-10px_rgba(45,91,255,0.7)]">
+                  <span key={service.slug} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[image:var(--accent-gradient)] text-white shadow-[0_10px_24px_-10px_rgba(45,91,255,0.7)]">
                     <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
                   </span>
                 }

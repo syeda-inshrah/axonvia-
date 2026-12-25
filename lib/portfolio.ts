@@ -21,6 +21,7 @@ export type PortfolioProject = {
   description?: string
   /** Shown as a pill, e.g. "Axonvia portfolio demo". */
   label?: string
+  caseStudy?: string
   /** A public URL for the live project, when there is one. */
   link?: string
   /** Button text for `link`; "View Project" by default. */

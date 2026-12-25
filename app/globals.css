@@ -108,19 +108,9 @@ p {
   background-size: 100% 1px;
 }
 
-/* The tint sits on its own layer, translucent and faded at both ends, so the page's grid and network carry on
-   through it and sections melt into each other. */
+body:has([data-site-background]),
 .section-alt {
-  position: relative;
-}
-.section-alt::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--bg-secondary);
-  opacity: 0.6;
-  mask-image: linear-gradient(transparent, #000 140px, #000 calc(100% - 140px), transparent);
+  background-color: #fff;
 }
 
 /* Gradient text for the few places the brand gradient carries a word or numeral. */
@@ -131,13 +121,12 @@ p {
   color: transparent;
 }
 
-/* Hairline grid behind every section of the site. It is the page's own background (only on pages that render
-   AmbientBackground, so never in the admin), which keeps it seamless from top to bottom and free to scroll. */
-body:has([data-site-background]) {
+.hero-grid {
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 62% 78% at 0% 0%, #000 8%, transparent 100%);
 }
 
 .dot-grid {
@@ -145,25 +134,6 @@ body:has([data-site-background]) {
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
 }
-
-/* Ambient background: three soft light fields drift slowly behind the whole page. Plain radial gradients
-   moved with transforms only, so the compositor does the work. Paused for reduced motion. */
-@keyframes ambient-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-8vw, 6vh, 0) scale(1.08); }
-}
-@keyframes ambient-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(10vw, -5vh, 0) scale(0.94); }
-}
-@keyframes ambient-c {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-6vw, -8vh, 0); }
-}
-
-.ambient-a { animation: ambient-a 28s ease-in-out infinite; }
-.ambient-b { animation: ambient-b 34s ease-in-out infinite; }
-.ambient-c { animation: ambient-c 40s ease-in-out infinite; }
 
 /* The service cards' pulse travelling along its pipeline (components/sections/ServicesShowcase.tsx). */
 @keyframes pipeline {
@@ -246,9 +216,6 @@ body:has([data-site-background]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-a,
-  .ambient-b,
-  .ambient-c,
   .pipeline-pulse,
   .glass-wave-front,
   .glass-wave-back,

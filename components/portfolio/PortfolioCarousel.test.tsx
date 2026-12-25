@@ -74,6 +74,15 @@ describe('OurFinestWork', () => {
     expect(link).toHaveAttribute('target', '_blank')
   })
 
+  it('wraps to the Velora demo and links to its case study', () => {
+    render(<OurFinestWork />)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous project view' }))
+    expect(screen.getByRole('heading', { name: 'Velora Commerce' })).toBeInTheDocument()
+    expect(screen.getByText('Demonstration project')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View Live Demo' })).toHaveAttribute('href', 'https://veloracommerce.vercel.app/')
+    expect(screen.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/portfolio/velora-commerce')
+  })
+
   it('points every slide at an image that exists', () => {
     expect(portfolio[0].slides[0].image).toBe('/images/projects/aurel-estates.webp')
     for (const slide of portfolio.flatMap((project) => project.slides))
