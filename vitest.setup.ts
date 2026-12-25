@@ -1,4 +1,9 @@
 import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react/pure'
+import { afterEach } from 'vitest'
+
+// Shared workers cache React Testing Library, so register cleanup for each test file.
+afterEach(cleanup)
 
 // jsdom has no IntersectionObserver; Framer Motion's whileInView needs one to mount.
 // A no-op stub is enough: tests assert rendered content, not reveal animations.

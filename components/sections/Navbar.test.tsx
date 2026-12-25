@@ -61,13 +61,14 @@ describe('Navbar', () => {
     for (const link of links) expect(link).toHaveAttribute('href', '#final-cta')
   })
 
-  it('links Services, How it works, About and FAQ, and no longer links the removed Work section', () => {
+  it('links Services, How it works, About, Resources and FAQ, and no longer links the removed Work section', () => {
     render(<Navbar />)
     const nav = screen.getByRole('navigation', { name: 'Primary' })
     expect(Array.from(nav.querySelectorAll('a'), (a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Services', '/services'],
       ['How it works', '#how-it-works'],
       ['About', '#about'],
+      ['Resources', '/resources'],
       ['FAQ', '#faq'],
     ])
   })
@@ -84,6 +85,7 @@ describe('Navbar', () => {
       ['Services', '/services'],
       ['How it works', '/#how-it-works'],
       ['About', '/#about'],
+      ['Resources', '/resources'],
       ['FAQ', '/#faq'],
     ])
   })

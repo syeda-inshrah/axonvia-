@@ -4,10 +4,14 @@ const links = [
   { href: '#services', label: 'Services' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#about', label: 'About' },
+  { href: '/resources', label: 'Resources' },
   { href: '#faq', label: 'FAQ' },
 ]
 
 export function sectionLinks(home: boolean) {
   if (home) return links
-  return links.map((link) => ({ ...link, href: link.href === '#services' ? '/services' : `/${link.href}` }))
+  return links.map(link => {
+    if (!link.href.startsWith('#')) return link
+    return { ...link, href: link.href === '#services' ? '/services' : `/${link.href}` }
+  })
 }

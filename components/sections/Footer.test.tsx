@@ -52,9 +52,9 @@ describe('Footer', () => {
   it('points the section links back to the homepage when shown on another page', () => {
     const { rerender } = render(<Footer />)
     const hrefs = () => Array.from(screen.getByRole('navigation', { name: 'Footer' }).querySelectorAll('a'), (a) => a.getAttribute('href'))
-    expect(hrefs()).toEqual(['#services', '#how-it-works', '#about', '#faq'])
+    expect(hrefs()).toEqual(['#services', '#how-it-works', '#about', '/resources', '#faq'])
     rerender(<Footer home={false} />)
-    expect(hrefs()).toEqual(['/services', '/#how-it-works', '/#about', '/#faq'])
+    expect(hrefs()).toEqual(['/services', '/#how-it-works', '/#about', '/resources', '/#faq'])
   })
 
   it('links the configured contact email', () => {

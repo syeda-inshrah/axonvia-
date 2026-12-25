@@ -28,6 +28,11 @@ describe('sitemap.xml', () => {
       'https://www.axonviaai.com/portfolio',
       'https://www.axonviaai.com/portfolio/aurel-estates',
       'https://www.axonviaai.com/portfolio/velora-commerce',
+      'https://www.axonviaai.com/resources',
+      'https://www.axonviaai.com/resources/real-estate-lead-follow-up-automation',
+      'https://www.axonviaai.com/resources/ai-chatbots-for-ecommerce',
+      'https://www.axonviaai.com/resources/ai-receptionists-for-small-businesses',
+      'https://www.axonviaai.com/resources/automated-property-viewing-appointments',
       'https://www.axonviaai.com/privacy',
       'https://www.axonviaai.com/terms',
     ])
