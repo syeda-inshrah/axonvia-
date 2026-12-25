@@ -19,7 +19,7 @@ vi.mock('@/app/actions/newsletter', () => ({ subscribeNewsletter: vi.fn() }))
 const PAGES = [
   ['/ai-voice-agents', VoicePage, voiceMeta, /AI voice agents/],
   ['/ai-chatbots', ChatbotsPage, chatbotsMeta, /AI chatbots/],
-  ['/real-estate-ai-automation', RealEstatePage, realEstateMeta, /Real estate AI automation/],
+  ['/real-estate-ai-automation', RealEstatePage, realEstateMeta, /AI automation for real estate agents/],
   ['/services', ServicesPage, servicesMeta, /AI automation services/],
   ['/clinics-med-spas-ai-automation', ClinicsPage, clinicsMeta, /AI automation for clinics and med spas/],
   ['/coaches-consultants-ai-automation', CoachesPage, coachesMeta, /AI automation for coaches and consultants/],
@@ -67,6 +67,23 @@ describe.each(PAGES)('%s', (path, Page, meta, h1) => {
     const { container } = render(<Page />)
     const text = container.querySelector('main')!.textContent!
     expect(text).not.toMatch(/\$\s?\d|\d+\s?%|\b\d{1,2}\s?(am|pm)\b|testimonial|trusted by|clients served/i)
+  })
+})
+
+describe('targeted landing pages', () => {
+  it.each([
+    [VoicePage, voiceMeta, 'AI appointment booking automation', []],
+    [ChatbotsPage, chatbotsMeta, 'AI chatbot for real estate agents', ['aurel-estates', 'velora-commerce']],
+    [RealEstatePage, realEstateMeta, 'Real estate lead follow-up automation', ['aurel-estates']],
+    [EcommercePage, ecommerceMeta, 'AI customer support for online stores', ['velora-commerce']],
+  ] as const)('connects %s to the relevant service topics and demos', (Page, meta, heading, demos) => {
+    const { container } = render(<Page />)
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+    expect(meta.twitter).toMatchObject({ images: [{ alt: expect.stringContaining('Axonvia') }] })
+    expect(graph(container).find(node => node['@type'] === 'Service').serviceType).toContainEqual(expect.any(String))
+    for (const demo of demos) {
+      expect(container.querySelector(`main a[href="/portfolio/${demo}"]`)).toHaveTextContent(/demo/i)
+    }
   })
 })
 

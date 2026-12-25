@@ -1,8 +1,8 @@
 import { LandingPage } from '@/components/landing/LandingPage'
-import { pageMetadata } from '@/lib/page-metadata'
+import { landingPageMetadata } from '@/lib/page-metadata'
 import { realEstate } from '@/lib/landing-pages'
 
-export const metadata = pageMetadata({ title: realEstate.metaTitle, description: realEstate.description, path: realEstate.path })
+export const metadata = landingPageMetadata(realEstate)
 
 export default function RealEstateAiAutomationPage() {
   return <LandingPage page={realEstate} />

@@ -21,7 +21,7 @@ export function landingJsonLd(page: LandingPageContent) {
         '@type': 'Service',
         '@id': `${url}#service`,
         name: page.name,
-        serviceType: page.name,
+        serviceType: page.serviceTypes ?? page.name,
         description: page.description,
         mainEntityOfPage: url,
         url,

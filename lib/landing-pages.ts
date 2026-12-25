@@ -3,6 +3,7 @@
 // what Axonvia builds, never results, client names, deployments, prices, statistics or working hours that haven't
 // been confirmed. The hero conversations are labelled as examples on the page.
 
+import { aurelEstates, veloraCommerce } from '@/lib/case-studies'
 import { agencies, clinics, coaches, ecommerce, homeServices } from '@/lib/industry-pages'
 
 export type LandingFeature = { title: string; description: string }
@@ -16,6 +17,7 @@ export type LandingPageContent = {
   name: string
   /** Industry pages only: who the page is for, published as the Service's audience. */
   industry?: string
+  serviceTypes?: string[]
   metaTitle: string
   cardDescription?: string
   description: string
@@ -29,7 +31,7 @@ export type LandingPageContent = {
   /** Trigger-to-outcome examples of how the automation runs. */
   workflows?: Group<LandingWorkflow>
   steps: Group<LandingFeature>
-  useCases?: Group<LandingFeature>
+  useCases?: Group<LandingFeature & { demo?: { path: string; label: string } }>
   /** What improves, described without numbers. */
   benefits?: Group<LandingFeature>
   faqs: [question: string, answer: string][]
@@ -38,15 +40,16 @@ export type LandingPageContent = {
 export const voiceAgents: LandingPageContent = {
   path: '/ai-voice-agents',
   name: 'AI Voice Agents',
-  metaTitle: 'AI Voice Agents for Business Calls & Booking',
+  serviceTypes: ['AI receptionist', 'Appointment booking by phone', 'Lead qualification'],
+  metaTitle: 'AI Voice Agent for Business Calls & Appointments',
   description:
-    'Answer calls, qualify leads and book appointments with AI voice agents for business. Axonvia connects your phone workflows to your CRM and calendar.',
+    'Axonvia builds AI voice agents that answer business calls, book or reschedule appointments in your calendar and send qualified leads to your CRM.',
   cardDescription:
     'Custom AI voice agents that answer calls, qualify callers, book appointments and hand off to your team. For US and international businesses. Book a free audit.',
   eyebrow: 'AI voice agent development',
-  h1: 'AI voice agents that answer calls, book appointments and qualify leads',
+  h1: 'AI voice agents for business calls and appointment booking',
   intro:
-    'We design and build custom AI voice agents for businesses in the US and worldwide: an AI receptionist that picks up straight away, understands what callers need, takes action in your systems and hands over to a person when it matters.',
+    'When your team is on another call, an AI receptionist can ask what the caller needs, check your calendar and book a visit. We connect your phone line to your CRM so staff can see the details before calling back.',
   example: {
     title: 'Example call',
     channel: 'Inbound call · AI receptionist',
@@ -68,8 +71,8 @@ export const voiceAgents: LandingPageContent = {
           "Greets callers in your business's name and answers common questions from your own information, with no hold music and no missed calls after hours.",
       },
       {
-        title: 'Book and reschedule appointments',
-        description: 'Checks your real calendar, offers open slots, books or moves the appointment and sends the confirmation.',
+        title: 'AI appointment booking automation',
+        description: 'The agent checks availability for the requested service, offers open times and sends confirmation once the calendar accepts the booking.',
       },
       {
         title: 'Qualify new leads',
@@ -114,12 +117,16 @@ export const voiceAgents: LandingPageContent = {
     subtitle: 'Businesses where the phone is how customers reach you, and every missed call is a missed opportunity.',
     items: [
       { title: 'Clinics & med spas', description: 'Appointment requests, rescheduling, opening hours and new-patient questions.' },
-      { title: 'Real estate', description: 'Property enquiries, buyer and renter qualification, and booking showings.' },
+      { title: 'Real estate', description: 'A caller asks about a listing after hours. The agent checks viewing times and sends the showing request to the listing agent.' },
       { title: 'Home services', description: 'Job requests, service-area checks and routing urgent calls to the on-call team.' },
       { title: 'Professional services', description: 'New-client intake, call screening and consultation booking.' },
     ],
   },
   faqs: [
+    [
+      'What happens if no appointment times are available?',
+      'The voice agent can offer another day or collect preferred times for a callback. Your team gets the request in the CRM, and the caller knows the booking is still pending.',
+    ],
     [
       'Will callers know they are speaking to an AI?',
       'We recommend the agent says so at the start of the call, and in some places disclosure is required. You choose the greeting, and we set it up transparently.',
@@ -154,15 +161,16 @@ export const voiceAgents: LandingPageContent = {
 export const chatbots: LandingPageContent = {
   path: '/ai-chatbots',
   name: 'AI Chatbots',
-  metaTitle: 'Custom AI Chatbots for Websites & WhatsApp',
+  serviceTypes: ['Website chatbots', 'WhatsApp customer support', 'Lead capture'],
+  metaTitle: 'AI Chatbots for Website & WhatsApp Support',
   description:
-    'Give customers answers from your own business information. Axonvia builds AI chatbots for websites and WhatsApp that qualify leads and book appointments.',
+    'Get a custom AI chatbot for your website or WhatsApp. Answer product and listing questions, qualify leads and book appointments with your existing tools.',
   cardDescription:
     'Custom AI chatbots for your website and WhatsApp that answer from your own information, capture and qualify leads, and book appointments. Book a free audit.',
   eyebrow: 'Custom AI chatbot development',
-  h1: 'AI chatbots that answer customers, capture leads and book appointments',
+  h1: 'AI chatbots for website and WhatsApp customer support',
   intro:
-    'Not a generic chatbot widget. We build AI chatbots that know your business and connect to your tools, so they can actually get things done on your website, WhatsApp and other channels, for businesses in the US and worldwide.',
+    'A visitor can ask about a property, compare products or request a call without leaving the chat. Axonvia builds assistants that use your approved information and pass the conversation to your team when a question needs a person.',
   example: {
     title: 'Example chat',
     channel: 'Website chat · AI assistant',
@@ -216,16 +224,28 @@ export const chatbots: LandingPageContent = {
     ],
   },
   useCases: {
-    title: 'Where AI chatbots help most',
+    title: 'How businesses use AI chatbots',
     subtitle: 'Anywhere customers ask the same questions, or enquiries arrive faster than your team can reply.',
     items: [
       { title: 'Customer support', description: 'Instant answers to common questions on your website and WhatsApp, at any hour.' },
-      { title: 'Lead qualification', description: 'Every website visitor who shows interest is asked the right questions and routed to sales.' },
+      {
+        title: 'AI chatbot for real estate agents',
+        description: 'Ask buyers about location, budget and bedrooms, then show matching listings and collect a viewing request.',
+        demo: { path: aurelEstates.path, label: 'Explore the Aurel Estates property concierge demo' },
+      },
       { title: 'Appointment-based businesses', description: 'Clinics, salons and consultants taking bookings straight from the chat.' },
-      { title: 'E-commerce', description: 'Product questions, order status and returns, connected to your store data.' },
+      {
+        title: 'Shopping assistance for online stores',
+        description: 'Help a shopper find an in-stock gift within budget and check the return policy before checkout.',
+        demo: { path: veloraCommerce.path, label: 'Explore the Velora Commerce shopping assistant demo' },
+      },
     ],
   },
   faqs: [
+    [
+      'How does a chatbot know which listings or products are available?',
+      'We connect it to your listing feed or product catalogue where the platform allows it. If stock or availability is unclear, the chatbot can ask your team to confirm before promising anything to the customer.',
+    ],
     [
       'How is this different from a chatbot builder?',
       'Builders give you a template. We design the chatbot around your business, connect it to your calendar, CRM and messaging channels, and test it with you before launch.',
@@ -260,16 +280,17 @@ export const chatbots: LandingPageContent = {
 export const realEstate: LandingPageContent = {
   path: '/real-estate-ai-automation',
   name: 'Real Estate AI Automation',
+  serviceTypes: ['Real estate lead follow-up', 'Showing scheduling', 'CRM automation'],
   industry: 'Real estate agents, brokerages and property managers',
   metaTitle: 'AI Automation for Real Estate Agents & Brokers',
   description:
-    'Explore real estate lead automation for US agencies. Respond to inquiries, qualify buyers, schedule showings and sync follow-ups with your CRM.',
+    'Automate real estate lead follow-up with Axonvia. Reply to listing inquiries, qualify buyers, schedule showings and log each conversation in your CRM.',
   cardDescription:
     'AI automation for real estate teams: instant lead response, AI follow-up, showing scheduling, and AI chatbots and voice agents connected to your CRM.',
-  eyebrow: 'AI automation for real estate',
-  h1: 'Real estate AI automation that responds to every lead and keeps follow-up moving',
+  eyebrow: 'Lead management and showing requests',
+  h1: 'AI automation for real estate agents and brokerages',
   intro:
-    'For agents, brokerages and property managers in the US and worldwide. We build AI systems that reply to new enquiries right away, qualify buyers and renters, book showings and keep your CRM up to date, so your team spends its time with clients, not on admin.',
+    'When a buyer asks about a listing, your assistant can answer property questions, collect a preferred viewing time and notify the right agent. We connect your website and lead sources to the CRM your team already uses.',
   example: {
     title: 'Example lead follow-up',
     channel: 'New portal lead · text follow-up',
@@ -282,8 +303,8 @@ export const realEstate: LandingPageContent = {
     ],
   },
   features: {
-    title: 'What we automate for real estate teams',
-    subtitle: 'The repetitive work between a new enquiry and a signed client, handled consistently, every time.',
+    title: 'Real estate lead follow-up automation',
+    subtitle: 'From a new listing inquiry to a confirmed showing, each step gives the assigned agent a clear next action.',
     items: [
       {
         title: 'Instant lead response',
@@ -299,8 +320,8 @@ export const realEstate: LandingPageContent = {
         description: "Leads who aren't ready yet get timely, relevant follow-ups instead of being forgotten.",
       },
       {
-        title: 'AI voice agent and chatbot',
-        description: 'Property calls answered and website or WhatsApp questions handled by an assistant that knows your listings.',
+        title: 'Listing questions by phone and chat',
+        description: 'A voice agent or chatbot can check listing details, answer questions about amenities and flag missing information for the agent.',
       },
       {
         title: 'CRM kept up to date',
@@ -335,6 +356,10 @@ export const realEstate: LandingPageContent = {
     ],
   },
   faqs: [
+    [
+      'Can automated follow-ups stop when a buyer replies?',
+      'Yes. We can pause scheduled reminders when a reply reaches your connected inbox or CRM, assign the conversation to the agent and record the next step. A booked showing can also end the initial follow-up sequence.',
+    ],
     [
       'Which CRMs can you connect to?',
       'Most real estate CRMs with an API or email integration, as well as general CRMs such as HubSpot. We confirm your exact setup in the free audit.',

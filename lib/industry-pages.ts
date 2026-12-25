@@ -482,16 +482,17 @@ export const agencies: LandingPageContent = {
 export const ecommerce: LandingPageContent = {
   path: '/ecommerce-ai-automation',
   name: 'E-commerce AI Automation',
+  serviceTypes: ['Online store customer support', 'Order tracking', 'Returns automation'],
   industry: 'E-commerce stores and online brands',
-  metaTitle: 'E-commerce AI Automation for Online Stores',
+  metaTitle: 'E-commerce AI Automation Services for Retailers',
   description:
-    'Explore AI customer support automation for e-commerce. Answer order questions, guide shoppers through returns and follow up on abandoned carts.',
+    'Connect your store and helpdesk with Axonvia. Help shoppers find products, track orders and start returns while your team handles exceptions.',
   cardDescription:
     'AI automation for online stores: AI customer support, order-status answers, returns, abandoned cart follow-up and store operations kept in sync.',
-  eyebrow: 'AI automation for e-commerce',
-  h1: 'E-commerce AI automation that answers shoppers and takes care of store admin',
+  eyebrow: 'Online retail and direct-to-consumer brands',
+  h1: 'E-commerce AI automation services for support and orders',
   intro:
-    'For online stores and direct-to-consumer brands in the US and worldwide. We build AI support assistants and back-office automations that answer customers on your site, email and WhatsApp, handle order questions and returns, and keep your systems in sync.',
+    'A shopper wants to know whether a gift is in stock. Another needs an exchange. We connect your catalogue, order system and helpdesk so customers can get answers on your website, by email or on WhatsApp.',
   example: {
     title: 'Example support chat',
     channel: 'Store chat · support assistant',
@@ -514,11 +515,11 @@ export const ecommerce: LandingPageContent = {
     ],
   },
   features: {
-    title: 'AI solutions for online stores',
+    title: 'AI customer support for online stores',
     subtitle: 'Support and operations automation connected to your store, helpdesk and fulfilment tools.',
     items: [
       {
-        title: 'AI customer support assistant',
+        title: 'Product and shipping questions',
         description: 'Answers questions about products, shipping, sizing and policies on your site, email and WhatsApp, from your store data.',
       },
       {
@@ -535,7 +536,7 @@ export const ecommerce: LandingPageContent = {
       },
       {
         title: 'Product guidance',
-        description: 'Helps shoppers find the right product by asking what they need, using your real catalogue.',
+        description: 'The assistant can narrow the catalogue by budget, size and stock, then link to products that fit the request.',
       },
       {
         title: 'Store operations',
@@ -597,7 +598,7 @@ export const ecommerce: LandingPageContent = {
   },
   benefits: {
     title: 'What changes for your store',
-    subtitle: 'Faster service and less manual work, without promises of specific numbers.',
+    subtitle: 'Customers can check routine details themselves while your team reviews exceptions.',
     items: [
       { title: 'Faster answers for shoppers', description: 'Common questions are answered straight away, before and after purchase.' },
       { title: 'A lighter support inbox', description: 'Your team handles the conversations that genuinely need a person.' },
@@ -606,6 +607,10 @@ export const ecommerce: LandingPageContent = {
     ],
   },
   faqs: [
+    [
+      'What if a customer asks about an order that appears lost?',
+      'After verifying the order, the assistant checks the latest carrier update. If tracking has stalled beyond your delivery window, it can open a helpdesk ticket with the order number and tracking history for review.',
+    ],
     [
       'Which e-commerce platforms can you work with?',
       'Platforms that offer an API, such as Shopify and WooCommerce, and custom stores. We confirm what is possible with your setup in the free audit.',

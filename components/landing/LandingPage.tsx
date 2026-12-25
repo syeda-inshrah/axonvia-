@@ -162,6 +162,11 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
               <li key={useCase.title} data-reveal className={`${glassTile} px-6 py-5`}>
                 <h3 className="font-semibold text-[var(--text-primary)]">{useCase.title}</h3>
                 <p className="mt-1.5 text-[0.9375rem] text-[var(--text-secondary)]">{useCase.description}</p>
+                {useCase.demo && (
+                  <Link href={useCase.demo.path} className="link-underline mt-3 inline-block font-medium">
+                    {useCase.demo.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -205,7 +210,7 @@ export function LandingPage({ page }: { page: LandingPageContent }) {
         <RelatedLinks links={relatedServices} />
         {study && (
           <Link href={study.path} className="link-underline mt-8 inline-flex items-center gap-2 font-medium">
-            Explore the {study.name} demo case study <ArrowRight aria-hidden className="size-4 shrink-0" />
+            {study.name} demo — {study.workflowTitle} <ArrowRight aria-hidden className="size-4 shrink-0" />
           </Link>
         )}
         {relatedIndustries.length > 0 && (
